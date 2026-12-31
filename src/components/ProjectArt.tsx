@@ -152,7 +152,7 @@ export function ProjectArt({ variant, label, className = '' }: ProjectArtProps) 
       </g>
 
       <g fill="rgba(243,245,239,0.42)" fontFamily="Golos Text, system-ui, sans-serif" fontSize="13" letterSpacing="2.4">
-        <text x="48" y="548">ДЕМО-СХЕМА · 0{safeVariant}</text>
+        <text x="48" y="548">ПРОЕКТ · 0{safeVariant}</text>
         <text x="610" y="548">АРБАЛИТ ДВ</text>
       </g>
 

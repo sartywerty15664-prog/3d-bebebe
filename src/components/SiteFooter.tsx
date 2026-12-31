@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { navItems, quickLinks } from '../data/content'
+import { contactFields, navItems, quickLinks } from '../data/content'
 
 const year = new Date().getFullYear()
 
@@ -19,12 +19,12 @@ export function SiteFooter() {
               </svg>
               <span className="brand__text">
                 <span className="brand__name">Арбалит ДВ</span>
-                <span className="brand__sub">панели · дома · наборы</span>
+                <span className="brand__sub">строительство домов</span>
               </span>
             </Link>
             <p>
-              Демонстрационный сайт компании. Арболитовые панели, дома по проекту и конструкторские
-              наборы показаны как примеры; фактические проекты, состав и условия нужно уточнять.
+              Строительство домов из арболитовых панелей: архитектурные решения, технология
+              строительства, комплектация, доставка и последовательность этапов работы.
             </p>
           </div>
 
@@ -42,16 +42,15 @@ export function SiteFooter() {
           <div className="footer-col">
             <h2>Контакты</h2>
             <p>
-              Телефон: <span className="placeholder">+7 (___) ___-__-__</span>
-              <br />
-              E-mail: <span className="placeholder">info@example.com</span>
-              <br />
-              Адрес: <span className="placeholder">г. ______, ул. ______, д. __</span>
-              <br />
-              Часы: <span className="placeholder">Пн–Пт: __:__–__:__</span>
+              {contactFields.map((field) => (
+                <span key={field.id}>
+                  {field.label}: <span className="placeholder">{field.value}</span>
+                  <br />
+                </span>
+              ))}
             </p>
             <p className="tiny" style={{ marginTop: 12 }}>
-              Контактные данные — плейсхолдеры. Подставьте фактические перед публикацией.
+              Контактные данные уточняйте в разделе «Контакты».
             </p>
           </div>
 
@@ -65,8 +64,8 @@ export function SiteFooter() {
               ))}
             </ul>
             <p className="tiny" style={{ marginTop: 12 }}>
-              Проекты и наборы: демонстрационный контент. Технические характеристики и цены намеренно
-              не указаны.
+              Подробная информация о панелях, проектах, комплектации и этапах строительства — в
+              разделах сайта.
             </p>
           </div>
         </div>
@@ -74,15 +73,14 @@ export function SiteFooter() {
         <div className="footer-note">
           <div className="footer-note__inner">
             <span>
-              Арбалит ДВ — демонстрационный проект сайта. Компания, проекты и контакты не являются
-              реальными, если не указано иное.
+              Информация на сайте носит ознакомительный характер и не является публичной офертой.
             </span>
             <span>© {year} Арбалит ДВ</span>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <span>Сделано как учебный/демонстрационный реализационный проект.</span>
+          <span>Строительство домов из арболитовых панелей</span>
           <nav aria-label="Юридические ссылки">
             <Link to="/privacy">Политика конфиденциальности</Link>
             <Link to="/contacts">Контакты</Link>

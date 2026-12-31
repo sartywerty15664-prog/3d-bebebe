@@ -1,7 +1,7 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { useState } from 'react'
-import { Layout, Breadcrumbs } from '../components/Layout'
+import { Layout } from '../components/Layout'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { ProjectArt } from '../components/ProjectArt'
 import { projects } from '../data/content'
@@ -9,23 +9,40 @@ import { Icon } from '../components/Icon'
 
 export function ProjectDetail() {
   const { slug } = useParams()
-  const [searchParams] = useSearchParams()
   const [lightbox, setLightbox] = useState(false)
   const [activeImage, setActiveImage] = useState(0)
 
   const project = projects.find((item) => item.slug === slug)
+
   usePageMeta({
     title: project ? project.title : 'Проект не найден',
-    description: project ? project.short : 'Демонстрационный проект не найден.',
+    description: project
+      ? `${project.title}: ${project.short} Этажность: ${project.floors}. Материал стен — арболитовые панели.`
+      : 'Запрошенный проект не найден в каталоге.',
     noindex: !project,
   })
+
+  useEffect(() => {
+    setLightbox(false)
+    setActiveImage(0)
+  }, [slug])
+
+  useEffect(() => {
+    if (!lightbox) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [lightbox])
+
   if (!project) {
     return (
       <Layout>
         <PageHero
           eyebrow="Проект не найден"
-          title="Такого демо-проекта нет"
-          lead="Ссылка указывает на отсутствующий проект. Возможно, адрес изменился, а набор проектов пока не расширен."
+          title="Такого проекта нет в каталоге"
+          lead="Ссылка указывает на отсутствующий проект. Возможно, адрес изменился или проект был перемещён в каталоге."
           breadcrumbs={[
             { label: 'Главная', href: '/' },
             { label: 'Проекты', href: '/projects' },
@@ -38,20 +55,19 @@ export function ProjectDetail() {
               <Icon name="arrow" size={16} />
             </Link>,
             <Link key="contacts" className="btn btn--ghost" to="/contacts">
-              Обсудить свой объект
+              Обсудить строительство
               <Icon name="arrow" size={16} />
             </Link>,
           ]}
-          footnote={<span className="demo-pill">Демо-контент</span>}
         >
           <div className="meta-list" style={{ marginTop: 24 }}>
             <div>
               <dt>Запрашиваемый адрес</dt>
-              <dd>{project ? '—' : (slug ?? '—')}</dd>
+              <dd>{slug ?? '—'}</dd>
             </div>
             <div>
               <dt>Статус</dt>
-              <dd>Проект не найден в демонстрационном каталоге</dd>
+              <dd>Проект не найден в каталоге</dd>
             </div>
           </div>
         </PageHero>
@@ -61,13 +77,13 @@ export function ProjectDetail() {
 
   const gallery = project.galleryVariant.map((variant, index) => ({
     variant,
-    label: `Демо-схема проекта · ${index + 1}`,
+    label: `${project.title} — архитектурная иллюстрация ${index + 1}`,
   }))
 
   return (
     <Layout>
       <PageHero
-        eyebrow="Демо-проект"
+        eyebrow="Проект дома"
         title={project.title}
         lead={project.short}
         breadcrumbs={[
@@ -75,28 +91,27 @@ export function ProjectDetail() {
           { label: 'Проекты', href: '/projects' },
           { label: project.title },
         ]}
-        meta={[
-          'Категория: ' + project.category,
-          'Материал: арболитовые панели (пример)',
-          'Площадь: уточняется',
-        ]}
+        meta={[project.category, project.floors, 'Арболитовые панели']}
         actions={[
-          <Link key="consult" className="btn btn--lime" to={`/contacts?project=${encodeURIComponent(project.slug)}`}>
-            Запросить детали
+          <Link
+            key="consult"
+            className="btn btn--lime"
+            to={`/contacts?project=${encodeURIComponent(project.slug)}`}
+          >
+            Обсудить проект
             <Icon name="arrow" size={16} />
           </Link>,
           <Link key="back" className="btn btn--ghost" to="/projects">
             Назад в каталог <Icon name="arrow" size={16} />
           </Link>,
         ]}
-        footnote={<span className="demo-pill">Демо-проект</span>}
       >
         <div className="reveal">
           <div className="meta-list" style={{ marginTop: 20 }}>
-            {project.facts.map((fact, index) => (
-              <div key={index}>
-                <dt>{fact.split(':')[0]}</dt>
-                <dd>{fact.split(':').slice(1).join(':').trim()}</dd>
+            {project.facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
               </div>
             ))}
           </div>
@@ -106,13 +121,18 @@ export function ProjectDetail() {
       <section className="section">
         <div className="project-detail">
           <div className="project-gallery">
-            <div className="project-gallery__main" role="img" aria-label={gallery[activeImage].label} tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter') setLightbox(true) }} onClick={() => setLightbox(true)}>
+            <button
+              type="button"
+              className="project-gallery__main"
+              aria-label={`${gallery[activeImage].label}. Открыть галерею`}
+              onClick={() => setLightbox(true)}
+            >
               <ProjectArt variant={gallery[activeImage].variant} label={gallery[activeImage].label} />
-            </div>
+            </button>
             <div className="gallery-thumbs">
               {gallery.map((image, index) => (
                 <button
-                  key={image.variant}
+                  key={`${image.variant}-${index}`}
                   type="button"
                   className="gallery-thumb"
                   aria-pressed={activeImage === index}
@@ -125,57 +145,129 @@ export function ProjectDetail() {
             </div>
           </div>
           <div>
-            <h2 style={{ marginBottom: 10 }}>О демо-проекте</h2>
-            <p className="lead muted" style={{ marginBottom: 22 }}>
+            <h2 style={{ marginBottom: 16 }}>Описание проекта</h2>
+            <p className="lead muted" style={{ marginBottom: 26 }}>
               {project.description}
             </p>
-            <SectionHead eyebrow="Что уточнять" title="Пояснения по проекту" />
-            <div className="checklist">
-              {project.clarifies.map((item, index) => (
-                <li key={index}>{item}</li>
+            <p className="eyebrow">Особенности архитектуры</p>
+            <div className="checklist" style={{ marginTop: 18 }}>
+              {project.architecture.map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </div>
-            <p className="tiny muted" style={{ marginTop: 14 }}>
-              Размеры, площадь, стоимость и технические характеристики уточняются по проекту и не
-              приводятся на этом сайте.
-            </p>
-            <div style={{ marginTop: 26, textAlign: 'center' }}>
-              <Link className="btn btn--lime" to={`/contacts?project=${encodeURIComponent(project.slug)}`}>
-                Запросить детали по этому демо-проекту <Icon name="arrow" size={16} />
+            <div className="note" style={{ marginTop: 24 }}>
+              Конкретные размеры, конструктивные узлы и состав комплектации определяются проектной
+              документацией. Стоимость рассчитывается индивидуально.
+            </div>
+            <div style={{ marginTop: 26 }}>
+              <Link
+                className="btn btn--lime"
+                to={`/contacts?project=${encodeURIComponent(project.slug)}`}
+              >
+                Обсудить этот проект <Icon name="arrow" size={16} />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section">
-        <SectionHead eyebrow="Похожие" title="Другие демо-проекты" />
-        <div className="projects-grid">
-          {projects.filter((item) => item.slug !== slug).slice(0, 3).map((item) => (
-            <article key={item.slug} className="card project-card reveal">
-              <Link to={`/projects/${item.slug}`} className="project-card__link">
-                <div className="card__art">
-                  <ProjectArt variant={item.artVariant} label={item.title} />
-                  <span className="card__art-badge demo-pill" style={{ top: 12, left: 12 }}>Демо-проект</span>
-                </div>
-                <div className="card__body">
-                  <h3 className="card__title">{item.title}</h3>
-                  <p className="card__text">{item.short}</p>
-                  <div className="card__foot">
-                    <span className="tiny muted">Площадь: уточняется</span>
-                    <span className="text-link">Открыть демо-карточку <Icon name="arrow" size={14} /></span>
-                  </div>
-                </div>
-              </Link>
+      <section className="section section--tight">
+        <SectionHead
+          eyebrow="Реализация"
+          title="Что определяется проектом"
+          aside={
+            <p className="lead">
+              Архитектурная идея раскрывается через проектные решения, комплектацию и
+              последовательность работ.
+            </p>
+          }
+        />
+        <div className="grid grid--4">
+          {[
+            {
+              kicker: '01 / Конструкция',
+              title: 'Конструктивные решения',
+              text: 'Схема стеновых элементов, соединения и узлы определяются проектной документацией.',
+            },
+            {
+              kicker: '02 / Комплектация',
+              title: 'Состав комплектации',
+              text: 'Панели, дополнительные элементы и крепёж подбираются под выбранный проект.',
+            },
+            {
+              kicker: '03 / Организация',
+              title: 'Доставка и разгрузка',
+              text: 'Порядок поставки и разгрузки согласуется с учётом адреса и условий площадки.',
+            },
+            {
+              kicker: '04 / Стоимость',
+              title: 'Индивидуальный расчёт',
+              text: 'Стоимость зависит от проекта, комплектации и объёма работ и рассчитывается отдельно.',
+            },
+          ].map((item, index) => (
+            <article
+              key={item.title}
+              className="card reveal"
+              style={{ '--reveal-delay': `${80 + index * 60}ms` } as React.CSSProperties}
+            >
+              <p className="card__kicker">{item.kicker}</p>
+              <h3 className="card__title">{item.title}</h3>
+              <p className="card__text">{item.text}</p>
             </article>
           ))}
         </div>
       </section>
 
+      <section className="section">
+        <SectionHead eyebrow="Каталог" title="Другие проекты" />
+        <div className="projects-grid">
+          {projects
+            .filter((item) => item.slug !== slug)
+            .slice(0, 3)
+            .map((item) => (
+              <article key={item.slug} className="card project-card reveal">
+                <Link to={`/projects/${item.slug}`} className="project-card__link">
+                  <div className="card__art">
+                    <ProjectArt variant={item.artVariant} label={item.title} />
+                    <span className="pill card__art-badge" style={{ top: 12, right: 12, left: 'auto' }}>
+                      {item.floors}
+                    </span>
+                    <div className="card__art-caption">
+                      <span>{item.category}</span>
+                      <span>Арболитовые панели</span>
+                    </div>
+                  </div>
+                  <div className="card__body">
+                    <h3 className="card__title">{item.title}</h3>
+                    <p className="card__text">{item.short}</p>
+                    <div className="card__foot">
+                      <span className="tiny muted">{item.floors}</span>
+                      <span className="text-link">
+                        Подробнее <Icon name="arrow" size={14} />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </article>
+            ))}
+        </div>
+      </section>
+
       {lightbox && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Галерея проекта" onClick={() => setLightbox(false)} onKeyDown={(event) => { if (event.key === 'Escape') setLightbox(false) }}>
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Галерея проекта"
+          onClick={() => setLightbox(false)}
+        >
           <div className="lightbox__inner" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="lightbox__close" onClick={() => setLightbox(false)} onKeyDown={(event) => { if (event.key === 'Escape') setLightbox(false) }} aria-label="Закрыть галерею">
+            <button
+              type="button"
+              className="lightbox__close"
+              onClick={() => setLightbox(false)}
+              aria-label="Закрыть галерею"
+            >
               <Icon name="close" size={20} />
             </button>
             <figure className="lightbox__figure">
@@ -183,19 +275,34 @@ export function ProjectDetail() {
             </figure>
             <div className="lightbox__caption">
               <span>{gallery[activeImage].label}</span>
-              <span>{activeImage + 1} из {gallery.length}</span>
+              <span>
+                {activeImage + 1} из {gallery.length}
+              </span>
             </div>
             {gallery.length > 1 && (
               <>
-                <button type="button" className="lightbox__nav lightbox__nav--prev" onClick={(event) => { event.stopPropagation(); setActiveImage((prev) => (prev === 0 ? gallery.length - 1 : prev - 1)) }} aria-label="Предыдущее изображение">
+                <button
+                  type="button"
+                  className="lightbox__nav lightbox__nav--prev"
+                  onClick={() =>
+                    setActiveImage((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))
+                  }
+                  aria-label="Предыдущее изображение"
+                >
                   <Icon name="arrow" size={24} style={{ transform: 'rotate(180deg)' }} />
                 </button>
-                <button type="button" className="lightbox__nav lightbox__nav--next" onClick={(event) => { event.stopPropagation(); setActiveImage((prev) => (prev === gallery.length - 1 ? 0 : prev + 1)) }} aria-label="Следующее изображение">
+                <button
+                  type="button"
+                  className="lightbox__nav lightbox__nav--next"
+                  onClick={() =>
+                    setActiveImage((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))
+                  }
+                  aria-label="Следующее изображение"
+                >
                   <Icon name="arrow" size={24} />
                 </button>
               </>
             )}
-            <p className="lightbox__hint">Esc — закрыть · стрелки — навигация</p>
           </div>
         </div>
       )}

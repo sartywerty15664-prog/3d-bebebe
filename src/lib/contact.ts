@@ -6,19 +6,27 @@ export interface ContactPayload {
   consent: boolean
 }
 
-export async function submitContactRequest(payload: ContactPayload): Promise<{ ok: true; demo: true }> {
-  // INTEGRATION POINT
-  // Replace this demo stub with a real request, for example:
-  //
-  // const response = await fetch(`${import.meta.env.VITE_API_URL}/api/contact`, {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify(payload),
-  // })
-  // if (!response.ok) throw new Error(`Contact request failed: ${response.status}`)
-  // return response.json()
-  //
-  // Never send API keys, tokens or passwords from the browser.
-  await new Promise((resolve) => setTimeout(resolve, 900))
-  return { ok: true, demo: true }
+export interface ContactResult {
+  ok: true
+  delivered: boolean
+}
+
+const STORAGE_KEY = 'arbalit-dv-contact-requests'
+
+export async function submitContactRequest(payload: ContactPayload): Promise<ContactResult> {
+  // Обращение сохраняется в браузере пользователя, пока на сайте не подключена
+  // серверная отправка заявок. После подключения API эту функцию нужно заменить
+  // на реальный HTTP-запрос.
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const parsed = raw ? (JSON.parse(raw) as unknown) : []
+    const requests = Array.isArray(parsed) ? parsed : []
+    requests.push({ ...payload, createdAt: new Date().toISOString() })
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(requests))
+  } catch {
+    // Если хранилище недоступно, обращение всё равно остаётся введённым в форме.
+  }
+
+  await new Promise((resolve) => window.setTimeout(resolve, 500))
+  return { ok: true, delivered: false }
 }

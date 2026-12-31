@@ -4,105 +4,158 @@ import { Layout } from '../components/Layout'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { ContactForm } from '../components/ContactForm'
 import { Icon } from '../components/Icon'
+import { contactFields, projects } from '../data/content'
 
 export function Contacts() {
-  usePageMeta({ title: 'Контакты', description: 'Контакты компании Арбалит ДВ и демонстрационная форма заявки. Телефон, e-mail и адрес — плейсхолдеры.' })
+  usePageMeta({
+    title: 'Контакты',
+    description:
+      'Обсудим ваш будущий дом: расскажите о пожеланиях, выберите проект и обсудите варианты комплектации. Форма обращения и контактные данные.',
+  })
   const [searchParams] = useSearchParams()
   const topic = searchParams.get('topic') ?? ''
   const summary = searchParams.get('summary') ?? ''
-  const project = searchParams.get('project') ?? ''
+  const projectSlug = searchParams.get('project') ?? ''
+  const project = projects.find((item) => item.slug === projectSlug)
+  const projectLabel = project?.title ?? projectSlug
 
-  const prefix = [topic, project ? `Проект: ${project}` : '', summary].filter(Boolean).join('\n')
+  const prefix = [
+    projectSlug ? `Проект: ${projectLabel}` : '',
+    topic ? `Тема: ${topic}` : '',
+    summary,
+  ]
+    .filter(Boolean)
+    .join('\n')
 
   return (
     <Layout>
       <PageHero
         eyebrow="Контакты"
-        title="Связаться с компанией"
-        lead={
-          'Контактные данные ниже — редактируемые плейсхолдеры. Подставьте фактический телефон, ' +
-          'e-mail и адрес перед публикацией.'
-        }
+        title="Обсудим ваш будущий дом"
+        lead="Расскажите о своих пожеланиях, выберите интересующий проект и обсудите возможные варианты комплектации."
         breadcrumbs={[
           { label: 'Главная', href: '/' },
           { label: 'Контакты' },
         ]}
-        meta={['Телефон: плейсхолдер', 'E-mail: плейсхолдер', 'Адрес: плейсхолдер']}
+        meta={['Консультация', 'Подбор проекта', 'Комплектация', 'Расчёт']}
         actions={[
           <Link key="form" className="btn btn--lime" to="#form">
-            Заявка на консультацию
+            Оставить заявку
             <Icon name="arrow" size={16} />
           </Link>,
+          <Link key="projects" className="btn btn--ghost" to="/projects">
+            Смотреть проекты
+          </Link>,
         ]}
-        footnote={<span className="demo-pill">Демо-контент</span>}
       />
 
       <section className="section">
+        <SectionHead
+          eyebrow="Контактные данные"
+          title="Как с нами связаться"
+          aside={
+            <p className="lead">
+              Свяжитесь с нами удобным способом или оставьте заявку через форму ниже — она поможет
+              обсудить проект и комплектацию.
+            </p>
+          }
+        />
         <div className="contact-info-grid">
-          <div className="contact-info-card">
-            <span className="contact-info-card__label">Телефон</span>
-            <span className="contact-info-card__value">+7 (___) ___-__-__</span>
-            <span className="contact-info-card__hint">Плейсхолдер. Укажите фактический номер.</span>
-          </div>
-          <div className="contact-info-card">
-            <span className="contact-info-card__label">E-mail</span>
-            <span className="contact-info-card__value">info@example.com</span>
-            <span className="contact-info-card__hint">Плейсхолдер. Укажите фактический адрес.</span>
-          </div>
-          <div className="contact-info-card">
-            <span className="contact-info-card__label">Адрес</span>
-            <span className="contact-info-card__value">г. ______, ул. ______, д. __</span>
-            <span className="contact-info-card__hint">Плейсхолдер. Укажите фактический адрес.</span>
-          </div>
-          <div className="contact-info-card">
-            <span className="contact-info-card__label">Часы работы</span>
-            <span className="contact-info-card__value">Пн–Пт: __:__–__:__</span>
-            <span className="contact-info-card__hint">Плейсхолдер. Укажите фактические часы.</span>
-          </div>
+          {contactFields.map((field) => (
+            <div key={field.id} className="contact-info-card">
+              <span className="contact-info-card__label">{field.label}</span>
+              <span className="contact-info-card__value contact-info-card__value--empty">
+                {field.value}
+              </span>
+              <span className="contact-info-card__hint">{field.hint}</span>
+            </div>
+          ))}
         </div>
+        {projectSlug ? (
+          <div className="note" style={{ marginTop: 24 }}>
+            Выбранный проект: <strong>{projectLabel}</strong>. Он будет указан в сообщении формы
+            ниже.
+          </div>
+        ) : null}
+      </section>
 
-        <div className="map-placeholder" style={{ marginTop: 24 }}>
-          <div className="map-placeholder__pin">
-            <Icon name="pin" size={24} />
-          </div>
-          <div className="map-placeholder__label">
-            <strong>Карта</strong>
-            Интеграция карты появится после указания адреса. Заглушка вместо реальной карты.
-          </div>
+      <section className="section section--tight">
+        <SectionHead
+          eyebrow="Начало работы"
+          title="Как проходит первое обращение"
+          aside={
+            <p className="lead">
+              Достаточно описать задачу и оставить удобный способ связи — остальные детали
+              обсудим вместе.
+            </p>
+          }
+        />
+        <div className="grid grid--3">
+          {[
+            {
+              kicker: '01 / Обращение',
+              title: 'Опишите задачу',
+              text: 'Расскажите о будущем доме, пожеланиях, выбранном проекте или требованиях к планировке и комплектации.',
+            },
+            {
+              kicker: '02 / Обсуждение',
+              title: 'Уточним требования',
+              text: 'Обсудим этажность, организацию пространства, условия участка и возможный состав строительной комплектации.',
+            },
+            {
+              kicker: '03 / Следующий шаг',
+              title: 'Определим направление',
+              text: 'Подберём архитектурное решение и обсудим порядок дальнейшей работы, комплектацию и подготовку расчёта.',
+            },
+          ].map((item, index) => (
+            <article
+              key={item.title}
+              className="card reveal"
+              style={{ '--reveal-delay': `${80 + index * 70}ms` } as React.CSSProperties}
+            >
+              <p className="card__kicker">{item.kicker}</p>
+              <h3 className="card__title">{item.title}</h3>
+              <p className="card__text">{item.text}</p>
+            </article>
+          ))}
         </div>
-
-        <p className="tiny muted" style={{ marginTop: 14 }}>
-          Демонстрационный сайт не обозначает контактные данные как проверенные. Не отправляйте
-          персональные данные до того, как реальные реквизиты и политика будут введены.
-        </p>
       </section>
 
       <section className="section" id="form">
         <SectionHead
-          eyebrow="Форма"
+          eyebrow="Обратная связь"
           title="Заявка на консультацию"
-          aside={<p className="lead">Поля проверяются на клиенте. Бэкенд не настроен: форма работает в демонстрационном режиме.</p>}
+          aside={
+            <p className="lead">
+              Заполните форму, чтобы обсудить строительство дома, выбранный проект и возможные
+              варианты комплектации.
+            </p>
+          }
         />
         <div className="grid grid--split">
           <div>
             <p className="lead" style={{ marginBottom: 18 }}>
-              Форма собирает имя, телефон или e-mail, сообщение и согласие на обработку данных. Если
-              бэкенд не подключён, отправка не имитируется как реальное письмо: пользователь
-              видит явное демонстрационное состояние. Интеграция подготовлена в{' '}
-              <code style={{ color: 'var(--lime)' }}>src/lib/contact.ts</code>.
+              Опишите свои пожелания и укажите удобный способ связи. Чем подробнее информация о
+              задаче, тем точнее можно подготовить ответ и предложить следующий шаг.
             </p>
             <ul className="checklist">
-              <li>Поля проверяются на клиенте, а не только по HTML-валидации.</li>
-              <li>Сообщение о демонстрационной отправке не маскируется как реальная заявка.</li>
-              <li>Повторная отправка защищена от случайного нажатия.</li>
-              <li>Для связи с бэкендом достаточно заменить функцию <code>submitContactRequest</code>.</li>
+              <li>Укажите имя, чтобы мы знали, как к вам обращаться.</li>
+              <li>Оставьте телефон или e-mail — достаточно одного способа связи.</li>
+              <li>Опишите будущий дом, выбранный проект или интересующую комплектацию.</li>
+              <li>Отметьте согласие на обработку персональных данных.</li>
             </ul>
             <div className="note" style={{ marginTop: 24 }}>
               <svg className="note__icon" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                <path d="M12 8v4M12 16l-2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M12 8v4M12 16l-2-2"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
-              Не указали телефон или e-mail? Оставьте хотя бы один контакт: иначе нельзя ответить.
+              Контактные данные и состав комплектации уточняются в переписке или на консультации.
             </div>
           </div>
           <div>

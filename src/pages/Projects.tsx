@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { useState } from 'react'
-import { Layout, Breadcrumbs } from '../components/Layout'
+import { useMemo, useState } from 'react'
+import { Layout } from '../components/Layout'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { ProjectArt } from '../components/ProjectArt'
@@ -8,49 +8,83 @@ import { projects } from '../data/content'
 import { Icon } from '../components/Icon'
 
 export function Projects() {
-  usePageMeta({ title: 'Проекты', description: 'Демонстрационный каталог проектов домов из арболитовых панелей с фильтрами и страницами деталей. Проекты помечены как примеры.' })
+  usePageMeta({
+    title: 'Проекты домов',
+    description:
+      'Каталог архитектурных решений домов из арболитовых панелей: одноэтажные и двухэтажные дома, дома с пристройкой и гаражом. Описание, особенности архитектуры и этажность.',
+  })
   const [searchParams] = useSearchParams()
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
   const [category, setCategory] = useState(searchParams.get('category') ?? '')
 
-  const categories = [...new Set(projects.map((project) => project.category))]
+  const categories = useMemo(
+    () => Array.from(new Set(projects.map((project) => project.category))),
+    [],
+  )
+
+  const normalizedQuery = query.trim().toLowerCase()
 
   const filtered = projects.filter((project) => {
-    const matchQuery = !query || project.title.toLowerCase().includes(query.toLowerCase()) || project.short.toLowerCase().includes(query.toLowerCase())
+    const haystack = [
+      project.title,
+      project.short,
+      project.description,
+      project.category,
+      project.floors,
+      ...project.architecture,
+    ]
+      .join(' ')
+      .toLowerCase()
+    const matchQuery = !normalizedQuery || haystack.includes(normalizedQuery)
     const matchCategory = !category || project.category === category
     return matchQuery && matchCategory
   })
+
+  const resetFilters = () => {
+    setQuery('')
+    setCategory('')
+  }
 
   return (
     <Layout>
       <PageHero
         eyebrow="Каталог"
-        title="Демонстрационные проекты домов"
-        lead={
-          'Каталог показывает структуру раздела с примерами проектов. Все проекты, размеры и ' +
-          'характеристики — демонстрационный контент; фактические проекты уточняются у компании.'
-        }
+        title="Проекты домов"
+        lead="Подберите архитектурное решение, которое соответствует вашим представлениям о будущем доме. В каталоге представлены различные варианты домов с разной этажностью и организацией пространства."
         breadcrumbs={[
           { label: 'Главная', href: '/' },
           { label: 'Проекты' },
         ]}
-        meta={['Проекты домов', 'Арболит', 'Демо-каталог']}
+        meta={['6 архитектурных решений', 'Разная этажность', 'Арболитовые панели']}
         actions={[
           <Link key="consult" className="btn btn--lime" to="/contacts">
-            Запросить детали
+            Обсудить проект
             <Icon name="arrow" size={16} />
           </Link>,
+          <Link key="technology" className="btn btn--ghost" to="/technology">
+            Узнать о технологии
+          </Link>,
         ]}
-        footnote={<span className="demo-pill">Демо-контент</span>}
       />
 
       <section className="section">
+        <SectionHead
+          eyebrow="Каталог"
+          title="Архитектурные решения"
+          aside={
+            <p className="lead">
+              В каждом проекте указаны этажность, краткое описание и особенности архитектуры.
+              Откройте карточку, чтобы познакомиться с решением подробнее.
+            </p>
+          }
+        />
         <div className="projects-toolbar">
           <div className="search-field">
             <Icon name="search" size={16} />
             <input
               className="input"
               placeholder="Поиск по проектам…"
+              aria-label="Поиск по проектам"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value)
@@ -58,11 +92,22 @@ export function Projects() {
             />
           </div>
           <div className="projects-filters">
-            <button type="button" className="filter-chip" aria-pressed={!category} onClick={() => setCategory('')}>
+            <button
+              type="button"
+              className="filter-chip"
+              aria-pressed={!category}
+              onClick={() => setCategory('')}
+            >
               Все проекты
             </button>
             {categories.map((cat) => (
-              <button key={cat} type="button" className="filter-chip" aria-pressed={category === cat} onClick={() => setCategory(cat)}>
+              <button
+                key={cat}
+                type="button"
+                className="filter-chip"
+                aria-pressed={category === cat}
+                onClick={() => setCategory(cat)}
+              >
                 {cat}
               </button>
             ))}
@@ -76,31 +121,39 @@ export function Projects() {
           <div className="projects-empty">
             <strong>Проекты не найдены</strong>
             <p className="muted" style={{ marginTop: 10 }}>
-              Попробуйте изменить запрос или сбросить фильтры: сейчас в каталоге шесть демо-проектов.
+              Попробуйте изменить запрос или выбрать другую категорию.
             </p>
-            <Link className="btn btn--ghost" to="/projects" style={{ marginTop: 16 }}>
+            <button type="button" className="btn btn--ghost" style={{ marginTop: 16 }} onClick={resetFilters}>
               Сбросить фильтры
-            </Link>
+            </button>
           </div>
         ) : (
           <div className="projects-grid">
-            {filtered.map((project) => (
-              <article key={project.slug} className="card project-card reveal">
+            {filtered.map((project, index) => (
+              <article
+                key={project.slug}
+                className="card project-card reveal"
+                style={{ '--reveal-delay': `${60 + index * 50}ms` } as React.CSSProperties}
+              >
                 <Link to={`/projects/${project.slug}`} className="project-card__link">
                   <div className="card__art">
                     <ProjectArt variant={project.artVariant} label={project.title} />
-                    <span className="card__art-badge demo-pill" style={{ top: 12, left: 12 }}>Демо-проект</span>
+                    <span className="pill card__art-badge" style={{ top: 12, right: 12, left: 'auto' }}>
+                      {project.floors}
+                    </span>
                     <div className="card__art-caption">
                       <span>{project.category}</span>
-                      <span>Без цены</span>
+                      <span>Арболитовые панели</span>
                     </div>
                   </div>
                   <div className="card__body">
                     <h3 className="card__title">{project.title}</h3>
                     <p className="card__text">{project.short}</p>
                     <div className="card__foot">
-                      <span className="tiny muted">Площадь: уточняется</span>
-                      <span className="text-link">Открыть демо-карточку <Icon name="arrow" size={14} /></span>
+                      <span className="tiny muted">{project.category}</span>
+                      <span className="text-link">
+                        Подробнее <Icon name="arrow" size={14} />
+                      </span>
                     </div>
                   </div>
                 </Link>
@@ -110,41 +163,51 @@ export function Projects() {
         )}
       </section>
 
-      <section className="section">
+      <section className="section section--tight">
         <SectionHead
-          eyebrow="Структура раздела"
-          title="Что показывает каталог"
-          aside={<p className="lead">Шесть демо-проектов: каждый открывает отдельную страницу с описанием и галереей.</p>}
+          eyebrow="Как выбрать"
+          title="Что учесть при выборе проекта"
+          aside={
+            <p className="lead">
+              Проект должен соответствовать не только пожеланиям, но и условиям участка, доступной
+              комплектации и планируемому образу жизни.
+            </p>
+          }
         />
-        <div className="grid grid--2">
-          <div className="panel panel--pale" style={{ padding: 24 }}>
-            <p className="lead" style={{ marginBottom: 14 }}>
-              Каталог не содержит реальных проектов: это примеры оформления для проверки фильтров,
-              карточек и страниц деталей.
-            </p>
-            <ul className="checklist">
-              <li>Галерея демо-проектов с карточками и фильтрацией.</li>
-              <li>Отдельные страницы проектов с галереей и описанием.</li>
-              <li>Техническая информация помечена как уточняемая.</li>
-              <li>Кнопка запроса деталей ведёт в раздел контактов.</li>
-            </ul>
-          </div>
-          <div className="panel panel--pale" style={{ padding: 24 }}>
-            <p className="lead" style={{ marginBottom: 14 }}>
-              Что намеренно отсутствует: реальные фотографии, площади, цены, сроки и сведения о
-              заказчиках.
-            </p>
-            <ul className="checklist">
-              <li>Размеры, стоимость и сроки — «уточняется» или отсутствуют.</li>
-              <li>Технические характеристики не выдумываются.</li>
-              <li>Все проекты помечены как демонстрационные.</li>
-              <li>Дополнительные фильтры по площади и бюджету требуют данных, которых пока нет.</li>
-            </ul>
-          </div>
+        <div className="grid grid--3">
+          {[
+            {
+              kicker: '01 / Этажность',
+              title: 'Определите этажность',
+              text: 'Одноэтажные решения дают компактную планировку без лестниц, двухэтажные позволяют разделить общие и приватные зоны по уровням.',
+            },
+            {
+              kicker: '02 / Планировка',
+              title: 'Продумайте пространство',
+              text: 'Обратите внимание на состав помещений, расположение общей зоны, приватных комнат и входа. Пожелания к планировке обсуждаются с проектировщиком.',
+            },
+            {
+              kicker: '03 / Участок',
+              title: 'Оцените условия участка',
+              text: 'Доступ к площадке, возможность разгрузки и организация пространства вокруг дома влияют на выбор решения и комплектации.',
+            },
+          ].map((item, index) => (
+            <article
+              key={item.title}
+              className="card reveal"
+              style={{ '--reveal-delay': `${80 + index * 70}ms` } as React.CSSProperties}
+            >
+              <p className="card__kicker">{item.kicker}</p>
+              <h3 className="card__title">{item.title}</h3>
+              <p className="card__text">{item.text}</p>
+            </article>
+          ))}
         </div>
-        <p className="tiny muted" style={{ marginTop: 16 }}>
-          Размеров, цен и реальных проектов компании на этом сайте нет.
-        </p>
+        <div style={{ marginTop: 24, textAlign: 'center' }}>
+          <Link className="btn btn--lime" to="/contacts">
+            Обсудить выбор проекта <Icon name="arrow" size={16} />
+          </Link>
+        </div>
       </section>
     </Layout>
   )

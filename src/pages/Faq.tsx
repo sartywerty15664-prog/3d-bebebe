@@ -8,7 +8,11 @@ import { faqCategories, faqs } from '../data/content'
 import { Icon } from '../components/Icon'
 
 export function Faq() {
-  usePageMeta({ title: 'Частые вопросы', description: 'Частые вопросы об арболите, панелях, проектах, наборах, доставке и стоимости с поиском и категориями.' })
+  usePageMeta({
+    title: 'Частые вопросы',
+    description:
+      'Ответы на вопросы об арболитовых панелях, проектах домов, комплектации, доставке, сроках и стоимости строительства дома.',
+  })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<string>('')
 
@@ -24,26 +28,51 @@ export function Faq() {
     const normalized = query.trim().toLowerCase()
     return faqs.filter((item) => {
       const categoryMatch = !category || item.category === category
-      const textMatch = !normalized || item.question.toLowerCase().includes(normalized) || item.answer.toLowerCase().includes(normalized)
+      const textMatch =
+        !normalized ||
+        item.question.toLowerCase().includes(normalized) ||
+        item.answer.toLowerCase().includes(normalized)
       return categoryMatch && textMatch
     })
   }, [query, category])
+
+  const resetFilters = () => {
+    setQuery('')
+    setCategory('')
+  }
 
   return (
     <Layout>
       <PageHero
         eyebrow="FAQ"
         title="Часто задаваемые вопросы"
-        lead="Ответы на типовые вопросы об арболите, панелях, проектах, наборах, доставке и стройке."
+        lead="Ответы на вопросы о материале, проектах домов, комплектации, доставке, этапах строительства и начале работы над будущим домом."
         breadcrumbs={[
           { label: 'Главная', href: '/' },
           { label: 'FAQ' },
         ]}
-        meta={['Арболит', 'Панели', 'Проекты', 'Наборы', 'Доставка', 'Стройка', 'Цена', 'Сотрудничество']}
-        footnote={<span className="demo-pill">Демо-контент</span>}
+        meta={faqCategories.map((cat) => cat.label)}
+        actions={[
+          <Link key="contacts" className="btn btn--lime" to="/contacts">
+            Задать свой вопрос
+            <Icon name="arrow" size={16} />
+          </Link>,
+          <Link key="projects" className="btn btn--ghost" to="/projects">
+            Смотреть проекты
+          </Link>,
+        ]}
       />
 
       <section className="section">
+        <SectionHead
+          eyebrow="Вопросы и ответы"
+          title="Полезная информация"
+          aside={
+            <p className="lead">
+              Воспользуйтесь поиском или выберите тему, чтобы быстрее найти нужный ответ.
+            </p>
+          }
+        />
         <div className="faq-layout">
           <aside className="faq-side">
             <div className="search-field">
@@ -51,6 +80,7 @@ export function Faq() {
               <input
                 className="input"
                 placeholder="Поиск по вопросам…"
+                aria-label="Поиск по вопросам"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -84,7 +114,7 @@ export function Faq() {
               <button
                 type="button"
                 className="text-link--light text-link"
-                onClick={() => { setQuery(''); setCategory('') }}
+                onClick={resetFilters}
               >
                 Сбросить
               </button>
@@ -93,7 +123,7 @@ export function Faq() {
               <div className="faq-empty">
                 <strong>Ничего не найдено</strong>
                 <p className="muted" style={{ marginTop: 10 }}>
-                  Попробуйте другие слова или выберите другую категорию.
+                  Попробуйте изменить запрос или выбрать другую тему.
                 </p>
               </div>
             ) : (
@@ -101,8 +131,9 @@ export function Faq() {
                 <Accordion items={filtered} allowMultiple idPrefix="faq" />
                 <div style={{ marginTop: 20 }}>
                   <p className="tiny muted">
-                    Ответы общие и не заменяют проектные расчёты, документацию производителя и договор.
-                    Если ваш случай требует точных параметров, напишите в контактах.
+                    Ответы носят общий информационный характер и не заменяют проектную
+                    документацию, консультацию проектировщика и условия договора. Если у вас
+                    остались вопросы, свяжитесь с нами.
                   </p>
                 </div>
               </>
@@ -115,10 +146,10 @@ export function Faq() {
         <div className="container cta-section__inner">
           <div>
             <p className="eyebrow">Обратная связь</p>
-            <h2 className="cta-section__title">Не нашли ответа?</h2>
+            <h2 className="cta-section__title">Обсудим ваш будущий дом</h2>
             <p className="lead" style={{ marginTop: 16 }}>
-              Опишите объект и вашу задачу. Ответ придёт вручную: консультация не всегда равна
-              техническому расчёту, и составом можно заняться только после уточнения данных.
+              Расскажите о своих пожеланиях, выберите интересующий проект и обсудите возможные
+              варианты комплектации.
             </p>
           </div>
           <div className="cta-section__actions">
@@ -126,7 +157,7 @@ export function Faq() {
               Задать вопрос <Icon name="arrow" size={16} />
             </Link>
             <Link className="btn btn--ghost" to="/projects">
-              Посмотреть демо-проекты <Icon name="arrow" size={16} />
+              Смотреть проекты <Icon name="arrow" size={16} />
             </Link>
           </div>
         </div>

@@ -378,7 +378,7 @@ export function ConstructionScene() {
           </g>
 
           <text x="60" y="620" fill="rgba(243,245,239,0.5)" fontSize="13" letterSpacing="2">
-            АРБАЛИТ ДВ · ДЕМОНСТРАЦИЯ МОНТАЖА
+            АРБАЛИТ ДВ · МОНТАЖ ПАНЕЛЕЙ
           </text>
           <text x="940" y="620" textAnchor="end" fill="rgba(183,227,74,0.75)" fontSize="13" letterSpacing="2">
             0:00 → 0:22
@@ -397,9 +397,8 @@ export function ConstructionScene() {
         <span ref={timeRef} className="construction-scene__time">0:00 / 0:22</span>
       </div>
       <p className="construction-scene__hint">
-        Демонстрационная схема: кран, стрела, трос, крюк и панель связаны одной анимацией. Панель
-        поднимается, перевозится и устанавливается; после установки кран убирается. При
-        prefers-reduced-motion показывается готовый дом без движения.
+        Схема монтажа: кран поднимает, перемещает и устанавливает стеновые панели, после чего
+        покидает площадку. При включённом сокращении движения показывается готовый дом.
       </p>
     </div>
   )
@@ -416,7 +415,7 @@ function Panel({ x, y, mode }: { x: number; y: number; mode: 'wall' | 'ground' }
         КБ
       </text>
       <text x="16" y="72" fill={wall ? 'rgba(16,37,29,0.65)' : 'rgba(11,21,17,0.7)'} fontSize="10" letterSpacing="1">
-        ПАНЕЛЬ · ДЕМО
+        ПАНЕЛЬ · СТЕНОВАЯ
       </text>
     </g>
   )

@@ -83,7 +83,7 @@ export function SiteHeader() {
           </svg>
           <span className="brand__text">
             <span className="brand__name">Арбалит ДВ</span>
-            <span className="brand__sub">панели · дома · наборы</span>
+            <span className="brand__sub">строительство домов</span>
           </span>
         </Link>
 
@@ -135,8 +135,8 @@ export function SiteHeader() {
               Запросить консультацию
             </Link>
             <p className="mobile-nav__note">
-              Демонстрационный сайт. Контакты и проекты приведены как пример; фактические данные нужно
-              уточнять у компании.
+              Строительство домов из арболитовых панелей. Расскажите о задаче — обсудим проект и
+              комплектацию.
             </p>
           </div>
         </div>
