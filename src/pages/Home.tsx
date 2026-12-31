@@ -48,6 +48,20 @@ export function Home() {
 
   return (
     <Layout>
+      <section className="scene-section">
+        <div className="container">
+          <div className="scene-section__head">
+            <p className="eyebrow">Монтаж</p>
+            <h2 className="scene-section__title">Как собирается дом блок за блоком</h2>
+            <p className="lead">
+              Бетон замешивается, укладывается в кассету, кран поднимает блок и ставит его на
+              стену. Прокручивайте — на каждом шаге появляется новый блок и меняется стадия.
+            </p>
+          </div>
+          <ConstructionScene />
+        </div>
+      </section>
+
       <section className="hero">
         <div className="container hero__inner">
           <div className="hero__copy">
