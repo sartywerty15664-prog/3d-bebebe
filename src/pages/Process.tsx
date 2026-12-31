@@ -3,6 +3,7 @@ import { Layout } from '../components/Layout'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { ProcessTimeline } from '../components/ProcessTimeline'
+import { Reveal } from '../components/Reveal'
 import { processStages } from '../data/content'
 import { Icon } from '../components/Icon'
 
@@ -38,11 +39,11 @@ export function Process() {
       <section className="section">
         <SectionHead
           eyebrow="Схема работы"
-          title="Этапы строительства"
+          title="Восемь этапов"
           aside={
             <p className="lead">
-              Выберите этап в списке, чтобы познакомиться с его содержанием. На мобильном
-              устройстве список доступен в виде горизонтальной ленты.
+              Выберите этап в списке, чтобы познакомиться с его содержанием. Для каждого этапа —
+              описание, что включает работа и результат этапа.
             </p>
           }
         />
@@ -56,7 +57,7 @@ export function Process() {
           aside={
             <p className="lead">
               Последовательность и состав этапов зависят от проекта, условий участка и
-              согласованного объёма работ.
+              согласованного объёма работ. Ниже — три фактора, которые стоит учитывать.
             </p>
           }
         />
@@ -65,29 +66,53 @@ export function Process() {
             {
               kicker: '01 / Проект',
               title: 'Проектные решения',
-              text: 'Конструкция дома, соединения элементов и порядок монтажа определяются проектной документацией. Изменения согласуются с проектировщиком.',
+              text: 'Конструкция дома, соединения элементов и порядок монтажа определяются проектной документацией. Изменения согласуются с проектировщиком, чтобы последовательность оставалась корректной.',
             },
             {
               kicker: '02 / Участок',
               title: 'Условия площадки',
-              text: 'Доступ к участку, возможность разгрузки и размещения материалов влияют на организацию доставки и последовательность работ.',
+              text: 'Доступ к участку, возможность разгрузки и размещения материалов влияют на организацию доставки и последовательность работ. Это стоит уточнить заранее.',
             },
             {
               kicker: '03 / Договор',
               title: 'Согласованный объём',
-              text: 'Состав работ, комплектация и условия реализации фиксируются индивидуально. Сроки зависят от проекта, объёма работ и организации процесса.',
+              text: 'Состав работ, комплектация и условия реализации фиксируются индивидуально. Сроки зависят от проекта, объёма работ и организации процесса, поэтому единого срока для всех домов нет.',
             },
           ].map((item, index) => (
-            <article
-              key={item.title}
-              className="card reveal"
-              style={{ '--reveal-delay': `${80 + index * 70}ms` } as React.CSSProperties}
-            >
+            <Reveal as="article" key={item.title} className="card" delay={index * 70}>
               <p className="card__kicker">{item.kicker}</p>
               <h3 className="card__title">{item.title}</h3>
               <p className="card__text">{item.text}</p>
-            </article>
+            </Reveal>
           ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <SectionHead
+          eyebrow="Итог"
+          title="Что остаётся за работой"
+          aside={
+            <p className="lead">
+              Завершение сборки дома — не финал всякой работы над объектом. Дальше могут следовать
+              кровля, инженерные системы и отделка, их состав определяется договором и проектом.
+            </p>
+          }
+        />
+        <div className="grid grid--3">
+          {processStages.slice(5).map((stage, index) => (
+            <Reveal as="article" key={stage.id} className="card" delay={index * 70}>
+              <p className="card__kicker">Этап {stage.num}</p>
+              <h3 className="card__title">{stage.title}</h3>
+              <p className="card__text">{stage.description}</p>
+              <p className="tiny muted">{stage.note}</p>
+            </Reveal>
+          ))}
+        </div>
+        <div style={{ marginTop: 24, textAlign: 'center' }}>
+          <Link className="btn btn--lime" to="/contacts">
+            Обсудить строительство <Icon name="arrow" size={16} />
+          </Link>
         </div>
       </section>
 
@@ -98,7 +123,7 @@ export function Process() {
             <h2 className="cta-section__title">Обсудим ваш будущий дом</h2>
             <p className="lead" style={{ marginTop: 16 }}>
               Расскажите о своих пожеланиях, выберите интересующий проект и обсудите возможные
-              варианты комплектации.
+              варианты комплектации. Так вы определите, с какого этапа начать работу.
             </p>
           </div>
           <div className="cta-section__actions">

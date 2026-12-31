@@ -1,12 +1,12 @@
-import { useEffect, useRef, type ReactNode, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from 'react'
 
-interface RevealProps {
-  children: ReactNode
+interface RevealProps extends React.HTMLAttributes<HTMLElement> {
+  as?: 'article' | 'li' | 'div' | 'section'
   className?: string
   delay?: number
 }
 
-export function Reveal({ children, className = '', delay = 0 }: RevealProps) {
+export function Reveal({ children, className = '', delay = 0, as: Tag = 'div', ...rest }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -39,9 +39,10 @@ export function Reveal({ children, className = '', delay = 0 }: RevealProps) {
 
   const style = delay ? ({ '--reveal-delay': `${delay}ms` } as CSSProperties) : undefined
 
+  const Component = Tag as ElementType
   return (
-    <div ref={ref} className={`reveal ${className}`.trim()} style={style}>
+    <Component ref={ref} className={`reveal ${className}`.trim()} style={style} {...rest}>
       {children}
-    </div>
+    </Component>
   )
 }

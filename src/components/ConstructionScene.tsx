@@ -5,6 +5,8 @@ const DURATION = 22000
 const PANEL_W = 170
 const PANEL_H = 80
 
+type PhaseKey = 'site' | 'crane' | 'lift' | 'move' | 'place' | 'stacked' | 'second' | 'third' | 'facade' | 'roof' | 'done'
+
 const trolleyKeys: Array<[number, number]> = [
   [0, 760], [1.6, 760], [3.0, 640], [4.4, 300], [5.6, 300], [7.0, 300], [8.6, 300], [10.0, 760],
   [11.2, 760], [12.6, 500], [14.0, 500], [15.6, 500], [17.0, 760], [18.4, 760], [19.4, 760],
@@ -15,6 +17,10 @@ const hookKeys: Array<[number, number]> = [
   [7.6, 200], [8.6, 200], [9.6, 430], [10.8, 430], [11.8, 150], [12.6, 200], [13.6, 200],
   [14.6, 430], [15.8, 430], [16.8, 150], [17.6, 200], [18.6, 200], [19.8, 200],
 ]
+
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+const ramp = (t: number, a: number, b: number) => ease(seg(t, a, b))
 
 const trolleyX = (t: number) => {
   const keys = trolleyKeys
@@ -31,10 +37,6 @@ const trolleyX = (t: number) => {
 
 const hookY = (t: number) => 200 - hookLift(t) * 180
 
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
-const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
-const ramp = (t: number, a: number, b: number) => ease(seg(t, a, b))
-
 const hookLift = (t: number) => {
   if (t < 1.4 || t > 19.8) return 0
   const enter = Math.max(0, (t - 1.4) / 0.5)
@@ -50,20 +52,17 @@ const PENDING_HOOKS = [
   { start: 17.0, end: 18.0 },
 ]
 
-function statusFor(t: number) {
-  if (t < 1.1) return 'Площадка: подготовленная зона'
-  if (t < 2.2) return 'Фундамент и площадка'
-  if (t < 3.3) return 'Кран на стреле'
-  if (t < 4.4) return 'Трос и крюк к панели'
-  if (t < 5.2) return 'Панель на подвесе'
-  if (t < 6.8) return 'Подъём и перевозка'
-  if (t < 8.0) return 'Опускание на место'
-  if (t < 9.0) return 'Панель установлена'
-  if (t < 11.0) return 'Второй ряд'
-  if (t < 13.5) return 'Третий ряд'
-  if (t < 16.0) return 'Фасад и проёмы'
-  if (t < 18.0) return 'Крыша и итог'
-  return 'Готово'
+function statusFor(t: number): { key: PhaseKey; label: string } {
+  if (t < 1.1) return { key: 'site', label: 'Площадка и фундамент: площадка подготовлена' }
+  if (t < 3.3) return { key: 'crane', label: 'Кран перемещается по стреле' }
+  if (t < 4.4) return { key: 'lift', label: 'Трос и крюк выведены к панели' }
+  if (t < 6.8) return { key: 'move', label: 'Панель на подвесе: подъём и перевозка' }
+  if (t < 9.0) return { key: 'place', label: 'Опускание и установка панели' }
+  if (t < 11.0) return { key: 'second', label: 'Второй ряд: монтаж продолжается' }
+  if (t < 13.5) return { key: 'third', label: 'Третий ряд: проверка геометрии' }
+  if (t < 16.0) return { key: 'facade', label: 'Фасад и проёмы: узлы дома' }
+  if (t < 18.0) return { key: 'roof', label: 'Крыша и итог сборки' }
+  return { key: 'done', label: 'Готово: панели установлены' }
 }
 
 interface SceneNode {
@@ -142,17 +141,16 @@ export function ConstructionScene() {
       opacity('ground-4', ramp(time, 13.6, 14.3))
       opacity('ground-5', ramp(time, 17.4, 18.1))
 
-      if (statusRef.current) {
-        const label = statusFor(time)
-        if (statusRef.current.textContent !== label) statusRef.current.textContent = label
-      }
+      const { label } = statusFor(time)
+      if (statusRef.current) statusRef.current.textContent = label
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${String((time / (DURATION / 1000)).toFixed(4))})`
       }
       if (timeRef.current) {
         if (time < DURATION / 1000) {
-          const seconds = time.toFixed(1).padStart(4, '0')
-          timeRef.current.textContent = `${seconds.slice(0, 2)}:${seconds.slice(2)} / 0:22`
+          const minutes = Math.floor(time / 60)
+          const seconds = time - minutes * 60
+          timeRef.current.textContent = `${minutes}:${seconds.toFixed(1).padStart(4, '0')} / 0:22`
         } else {
           timeRef.current.textContent = '0:22 / 0:22'
         }
@@ -161,7 +159,7 @@ export function ConstructionScene() {
 
     if (reduced) {
       apply(DURATION / 1000)
-      if (statusRef.current) statusRef.current.textContent = 'Готово · статичная сцена (reduced motion)'
+      if (statusRef.current) statusRef.current.textContent = 'Готово · статичная сцена (сокращённые движения)'
       return
     }
 
@@ -237,13 +235,6 @@ export function ConstructionScene() {
               stroke="rgba(183,227,74,0.55)"
               strokeWidth="2"
             />
-            <rect
-                            x="220"
-              y="500"
-              width="0"
-              height="0"
-              fill="none"
-            />
             <path d="M250 528h500M250 552h500M300 500v54M440 500v54M580 500v54M720 500v54" stroke="rgba(243,245,239,0.16)" />
             <rect x="270" y="330" width="460" height="190" fill="rgba(243,245,239,0.04)" stroke="rgba(243,245,239,0.18)" />
           </g>
@@ -267,38 +258,18 @@ export function ConstructionScene() {
             </text>
           </g>
 
-          <g data-scene="ground-1" opacity="0">
-            <Panel x={600} y={470} mode="ground" />
-          </g>
-          <g data-scene="ground-2" opacity="0">
-            <Panel x={600} y={470} mode="ground" />
-          </g>
-          <g data-scene="ground-3" opacity="0">
-            <Panel x={600} y={470} mode="ground" />
-          </g>
-          <g data-scene="ground-4" opacity="0">
-            <Panel x={600} y={470} mode="ground" />
-          </g>
-          <g data-scene="ground-5" opacity="0">
-            <Panel x={600} y={470} mode="ground" />
-          </g>
+          <g data-scene="ground-1" opacity="0"><Panel x={600} y={470} mode="ground" /></g>
+          <g data-scene="ground-2" opacity="0"><Panel x={600} y={470} mode="ground" /></g>
+          <g data-scene="ground-3" opacity="0"><Panel x={600} y={470} mode="ground" /></g>
+          <g data-scene="ground-4" opacity="0"><Panel x={600} y={470} mode="ground" /></g>
+          <g data-scene="ground-5" opacity="0"><Panel x={600} y={470} mode="ground" /></g>
 
           <g>
-            <g data-scene="ghost-1" opacity="0">
-              <Panel x={230} y={400} mode="wall" />
-            </g>
-            <g data-scene="ghost-2" opacity="0">
-              <Panel x={410} y={400} mode="wall" />
-            </g>
-            <g data-scene="ghost-3" opacity="0">
-              <Panel x={230} y={320} mode="wall" />
-            </g>
-            <g data-scene="ghost-4" opacity="0">
-              <Panel x={410} y={320} mode="wall" />
-            </g>
-            <g data-scene="ghost-5" opacity="0">
-              <Panel x={230} y={240} mode="wall" />
-            </g>
+            <g data-scene="ghost-1" opacity="0"><Panel x={230} y={400} mode="wall" /></g>
+            <g data-scene="ghost-2" opacity="0"><Panel x={410} y={400} mode="wall" /></g>
+            <g data-scene="ghost-3" opacity="0"><Panel x={230} y={320} mode="wall" /></g>
+            <g data-scene="ghost-4" opacity="0"><Panel x={410} y={320} mode="wall" /></g>
+            <g data-scene="ghost-5" opacity="0"><Panel x={230} y={240} mode="wall" /></g>
           </g>
 
           <g data-scene="roof" opacity="0">
@@ -348,34 +319,16 @@ export function ConstructionScene() {
             <rect x="-13" y="20" width="26" height="10" fill="#b7e34a" />
           </g>
 
-          <g data-scene="hook-2.2" opacity="0">
-            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
-          </g>
-          <g data-scene="hook-6" opacity="0">
-            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
-          </g>
-          <g data-scene="hook-9.4" opacity="0">
-            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
-          </g>
-          <g data-scene="hook-13.4" opacity="0">
-            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
-          </g>
-          <g data-scene="hook-17" opacity="0">
-            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
-          </g>
+          <g data-scene="hook-2.2" opacity="0"><path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" /></g>
+          <g data-scene="hook-6" opacity="0"><path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" /></g>
+          <g data-scene="hook-9.4" opacity="0"><path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" /></g>
+          <g data-scene="hook-13.4" opacity="0"><path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" /></g>
+          <g data-scene="hook-17" opacity="0"><path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" /></g>
 
-          <g data-scene="panel-1" opacity="0">
-            <SuspendedPanel />
-          </g>
-          <g data-scene="panel-2" opacity="0">
-            <SuspendedPanel />
-          </g>
-          <g data-scene="panel-3" opacity="0">
-            <SuspendedPanel />
-          </g>
-          <g data-scene="panel-4" opacity="0">
-            <SuspendedPanel />
-          </g>
+          <g data-scene="panel-1" opacity="0"><SuspendedPanel /></g>
+          <g data-scene="panel-2" opacity="0"><SuspendedPanel /></g>
+          <g data-scene="panel-3" opacity="0"><SuspendedPanel /></g>
+          <g data-scene="panel-4" opacity="0"><SuspendedPanel /></g>
 
           <text x="60" y="620" fill="rgba(243,245,239,0.5)" fontSize="13" letterSpacing="2">
             АРБАЛИТ ДВ · МОНТАЖ ПАНЕЛЕЙ
@@ -398,7 +351,7 @@ export function ConstructionScene() {
       </div>
       <p className="construction-scene__hint">
         Схема монтажа: кран поднимает, перемещает и устанавливает стеновые панели, после чего
-        покидает площадку. При включённом сокращении движения показывается готовый дом.
+        формирует крышу. При включённом сокращении движения показывается готовый дом.
       </p>
     </div>
   )
@@ -411,12 +364,8 @@ function Panel({ x, y, mode }: { x: number; y: number; mode: 'wall' | 'ground' }
       <rect width={PANEL_W} height={PANEL_H} fill={wall ? 'url(#scene-wall)' : 'url(#scene-panel)'} stroke="#0b1511" strokeWidth="2.5" />
       <path d={`M0 20h${PANEL_W}M0 40h${PANEL_W}M10 0v${PANEL_H}M${PANEL_W - 10} 0v${PANEL_H}`} stroke={wall ? 'rgba(11,21,17,0.3)' : 'rgba(11,21,17,0.45)'} />
       <path d={`M0 0h${PANEL_W}`} stroke={wall ? 'rgba(183,227,74,0.9)' : 'rgba(11,21,17,0.6)'} strokeWidth="2.5" />
-      <text x="16" y="54" fill="#10251d" fontSize="17" fontWeight="700" letterSpacing="1">
-        КБ
-      </text>
-      <text x="16" y="72" fill={wall ? 'rgba(16,37,29,0.65)' : 'rgba(11,21,17,0.7)'} fontSize="10" letterSpacing="1">
-        ПАНЕЛЬ · СТЕНОВАЯ
-      </text>
+      <text x="16" y="54" fill="#10251d" fontSize="17" fontWeight="700" letterSpacing="1">КБ</text>
+      <text x="16" y="72" fill={wall ? 'rgba(16,37,29,0.65)' : 'rgba(11,21,17,0.7)'} fontSize="10" letterSpacing="1">ПАНЕЛЬ · СТЕНОВАЯ</text>
     </g>
   )
 }
@@ -428,12 +377,8 @@ function SuspendedPanel() {
       <rect width={PANEL_W} height={PANEL_H} fill="url(#scene-panel)" stroke="#0b1511" strokeWidth="2.5" />
       <path d={`M0 20h${PANEL_W}M0 40h${PANEL_W}M10 0v${PANEL_H}M${PANEL_W - 10} 0v${PANEL_H}`} stroke="rgba(11,21,17,0.4)" />
       <path d={`M0 0h${PANEL_W}`} stroke="rgba(11,21,17,0.7)" strokeWidth="2.5" />
-      <text x="16" y="54" fill="#10251d" fontSize="17" fontWeight="700" letterSpacing="1">
-        КБ
-      </text>
-      <text x="16" y="72" fill="rgba(11,21,17,0.7)" fontSize="10" letterSpacing="1">
-        ПАНЕЛЬ · НА ПОДВОСЕ
-      </text>
+      <text x="16" y="54" fill="#10251d" fontSize="17" fontWeight="700" letterSpacing="1">КБ</text>
+      <text x="16" y="72" fill="rgba(11,21,17,0.7)" fontSize="10" letterSpacing="1">ПАНЕЛЬ · НА ПОДВОСЕ</text>
     </g>
   )
 }

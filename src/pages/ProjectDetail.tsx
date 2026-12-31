@@ -4,6 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { Layout } from '../components/Layout'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { ProjectArt } from '../components/ProjectArt'
+import { Reveal } from '../components/Reveal'
 import { projects } from '../data/content'
 import { Icon } from '../components/Icon'
 
@@ -31,10 +32,17 @@ export function ProjectDetail() {
     if (!lightbox) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setLightbox(false)
+      if (event.key === 'ArrowRight') setActiveImage((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))
+      if (event.key === 'ArrowLeft') setActiveImage((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))
     }
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [lightbox])
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [lightbox, activeImage])
 
   if (!project) {
     return (
@@ -159,12 +167,15 @@ export function ProjectDetail() {
               Конкретные размеры, конструктивные узлы и состав комплектации определяются проектной
               документацией. Стоимость рассчитывается индивидуально.
             </div>
-            <div style={{ marginTop: 26 }}>
+            <div style={{ marginTop: 26, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link
                 className="btn btn--lime"
                 to={`/contacts?project=${encodeURIComponent(project.slug)}`}
               >
                 Обсудить этот проект <Icon name="arrow" size={16} />
+              </Link>
+              <Link className="btn btn--ghost" to="/kits">
+                Состав комплектации
               </Link>
             </div>
           </div>
@@ -178,7 +189,7 @@ export function ProjectDetail() {
           aside={
             <p className="lead">
               Архитектурная идея раскрывается через проектные решения, комплектацию и
-              последовательность работ.
+              последовательность работ. Для каждого проекта эти блоки связаны с конкретным решением.
             </p>
           }
         />
@@ -205,15 +216,11 @@ export function ProjectDetail() {
               text: 'Стоимость зависит от проекта, комплектации и объёма работ и рассчитывается отдельно.',
             },
           ].map((item, index) => (
-            <article
-              key={item.title}
-              className="card reveal"
-              style={{ '--reveal-delay': `${80 + index * 60}ms` } as React.CSSProperties}
-            >
+            <Reveal as="article" key={item.title} className="card" delay={index * 60}>
               <p className="card__kicker">{item.kicker}</p>
               <h3 className="card__title">{item.title}</h3>
               <p className="card__text">{item.text}</p>
-            </article>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -224,14 +231,12 @@ export function ProjectDetail() {
           {projects
             .filter((item) => item.slug !== slug)
             .slice(0, 3)
-            .map((item) => (
-              <article key={item.slug} className="card project-card reveal">
+            .map((item, index) => (
+              <Reveal as="article" key={item.slug} className="card project-card" delay={index * 60}>
                 <Link to={`/projects/${item.slug}`} className="project-card__link">
                   <div className="card__art">
                     <ProjectArt variant={item.artVariant} label={item.title} />
-                    <span className="pill card__art-badge" style={{ top: 12, right: 12, left: 'auto' }}>
-                      {item.floors}
-                    </span>
+                    <span className="pill card__art-badge">{item.floors}</span>
                     <div className="card__art-caption">
                       <span>{item.category}</span>
                       <span>Арболитовые панели</span>
@@ -248,7 +253,7 @@ export function ProjectDetail() {
                     </div>
                   </div>
                 </Link>
-              </article>
+              </Reveal>
             ))}
         </div>
       </section>
@@ -267,6 +272,7 @@ export function ProjectDetail() {
               className="lightbox__close"
               onClick={() => setLightbox(false)}
               aria-label="Закрыть галерею"
+              autoFocus
             >
               <Icon name="close" size={20} />
             </button>
@@ -284,9 +290,7 @@ export function ProjectDetail() {
                 <button
                   type="button"
                   className="lightbox__nav lightbox__nav--prev"
-                  onClick={() =>
-                    setActiveImage((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))
-                  }
+                  onClick={() => setActiveImage((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))}
                   aria-label="Предыдущее изображение"
                 >
                   <Icon name="arrow" size={24} style={{ transform: 'rotate(180deg)' }} />
@@ -294,9 +298,7 @@ export function ProjectDetail() {
                 <button
                   type="button"
                   className="lightbox__nav lightbox__nav--next"
-                  onClick={() =>
-                    setActiveImage((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))
-                  }
+                  onClick={() => setActiveImage((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))}
                   aria-label="Следующее изображение"
                 >
                   <Icon name="arrow" size={24} />

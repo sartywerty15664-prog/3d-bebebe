@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import { Home } from './pages/Home'
 import { About } from './pages/About'
 import { Technology } from './pages/Technology'
@@ -11,9 +12,25 @@ import { Faq } from './pages/Faq'
 import { Privacy } from './pages/Privacy'
 import { NotFound } from './pages/NotFound'
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.replace('#', ''))
+      if (target) {
+        window.requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+        return
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' })
+  }, [pathname, hash])
+  return null
+}
+
 export function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />

@@ -9,7 +9,6 @@ export function SiteHeader() {
   const location = useLocation()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const wasOpen = useRef(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -33,7 +32,6 @@ export function SiteHeader() {
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', open)
-    wasOpen.current = open
     if (!open) return
 
     const panel = panelRef.current
@@ -66,7 +64,6 @@ export function SiteHeader() {
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       document.body.classList.remove('menu-open')
-      if (wasOpen.current) toggleRef.current?.focus()
     }
   }, [open])
 
@@ -89,7 +86,7 @@ export function SiteHeader() {
 
         <nav className="main-nav" aria-label="Основная навигация">
           {navItems.map((item) => (
-            <NavLink key={item.href} to={item.href} end={item.href === '/'}>
+            <NavLink key={item.href} to={item.href}>
               {item.label}
             </NavLink>
           ))}
@@ -125,7 +122,7 @@ export function SiteHeader() {
       >
         <div className="container mobile-nav__inner">
           {navItems.map((item) => (
-            <NavLink key={item.href} to={item.href} end={item.href === '/'} onClick={() => setOpen(false)}>
+            <NavLink key={item.href} to={item.href} onClick={() => setOpen(false)}>
               {item.label}
               <Icon name="arrow-up-right" size={18} />
             </NavLink>

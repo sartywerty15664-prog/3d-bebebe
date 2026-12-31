@@ -33,7 +33,7 @@ export function Accordion({
   return (
     <div className="faq-list">
       {items.map((item) => {
-        const isOpen = allowMultiple ? openIds.includes(item.id) : openIds.includes(item.id)
+        const isOpen = openIds.includes(item.id)
         const answerId = `${idPrefix}-${item.id}-answer`
         const questionId = `${idPrefix}-${item.id}-question`
         return (

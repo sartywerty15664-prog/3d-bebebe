@@ -26,17 +26,13 @@ export function PageHero({
     <section className="page-hero">
       <div className="container">
         <Breadcrumbs items={breadcrumbs} />
-        <div className="page-hero__inner" style={{ marginTop: 24 }}>
+        <div className="page-hero__inner">
           <div>
             <p className="eyebrow">{eyebrow}</p>
-            <h1 className="page-hero__title" style={{ marginTop: 18 }}>
-              {title}
-            </h1>
-            <p className="lead page-hero__lead" style={{ marginTop: 22 }}>
-              {lead}
-            </p>
+            <h1 className="page-hero__title">{title}</h1>
+            <p className="lead page-hero__lead">{lead}</p>
             {meta ? (
-              <div className="page-hero__meta" style={{ marginTop: 24 }}>
+              <div className="page-hero__meta">
                 {meta.map((item) => (
                   <span className="page-hero__meta-item" key={item}>
                     {item}
@@ -44,8 +40,8 @@ export function PageHero({
                 ))}
               </div>
             ) : null}
-            {actions ? <div className="hero-actions" style={{ marginTop: 30 }}>{actions}</div> : null}
-            {footnote ? <div className="hero-footnote" style={{ marginTop: 24 }}>{footnote}</div> : null}
+            {actions ? <div className="hero-actions">{actions}</div> : null}
+            {footnote ? <div className="hero-footnote">{footnote}</div> : null}
           </div>
           {children}
         </div>

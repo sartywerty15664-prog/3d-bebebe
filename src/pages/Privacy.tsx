@@ -3,6 +3,7 @@ import { Layout } from '../components/Layout'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { Icon } from '../components/Icon'
+import { Reveal } from '../components/Reveal'
 
 const sections = [
   {
@@ -11,7 +12,7 @@ const sections = [
   },
   {
     title: '2. Оператор персональных данных',
-    body: 'Оператором персональных данных является владелец сайта «Арбалит ДВ». Сведения об операторе — наименование, регистрационные данные и адрес — приведены в разделе «Сведения об операторе».',
+    body: 'Оператором персональных данных является владелец сайта «Арбалит ДВ». Сведения об операторе — наименование, регистрационные данные и адрес — приведены в разделе «Сведения об операторе». До заполнения этих сведений политика применяется к обработке данных в общем порядке.',
   },
   {
     title: '3. Какие данные обрабатываются',
@@ -87,21 +88,18 @@ export function Privacy() {
           title="Порядок обработки данных"
           aside={
             <p className="lead">
-              Политика применяется к информации, которую пользователь предоставляет добровольно при
-              обращении через сайт.
+              Политика применяется к информации, которую пользователь предоставляет добровольно
+              при обращении через сайт. Документ разбит на смысловые разделы, чтобы удобно было
+              найти нужный пункт.
             </p>
           }
         />
         <div className="grid grid--2">
           {sections.map((section, index) => (
-            <article
-              key={section.title}
-              className="card reveal"
-              style={{ '--reveal-delay': `${40 + index * 30}ms` } as React.CSSProperties}
-            >
-              <h2 style={{ fontSize: '1.2rem' }}>{section.title}</h2>
+            <Reveal as="article" key={section.title} className="card" delay={index * 40}>
+              <h2 style={{ fontSize: '1.15rem' }}>{section.title}</h2>
               <p className="card__text">{section.body}</p>
-            </article>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -112,8 +110,9 @@ export function Privacy() {
           title="Сведения об операторе"
           aside={
             <p className="lead">
-              Сведения об операторе персональных данных, размещаемые в соответствии с политикой
-              конфиденциальности.
+              Сведения об операторе персональных данных размещаются в соответствии с политикой
+              конфиденциальности. До уточнения реквизитов соответствующие позиции оставлены для
+              заполнения.
             </p>
           }
         />

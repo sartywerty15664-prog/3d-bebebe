@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { processStages, processMeta } from '../data/content'
+import { Icon } from './Icon'
 
-const drawings: Record<string, ReactNode> = {
+const drawings: Record<string, React.ReactNode> = {
   consultation: (
     <>
       <path d="M70 80h260v140H210l-70 70v-70H70z" />
@@ -98,12 +99,7 @@ export function ProcessIllustration({ stageId, stageNum }: { stageId: string; st
       >
         {drawings[stageId] ?? drawings.consultation}
       </g>
-      <path
-        d="M120 340h280"
-        stroke="rgba(183,227,74,0.6)"
-        strokeWidth="2"
-        fill="none"
-      />
+      <path d="M120 340h280" stroke="rgba(183,227,74,0.6)" strokeWidth="2" fill="none" />
       <path d="M120 340v-24M400 340v-24" stroke="rgba(183,227,74,0.6)" strokeWidth="2" />
       <circle cx="440" cy="120" r="48" fill="rgba(183,227,74,0.08)" stroke="rgba(183,227,74,0.5)" />
       <text x="440" y="128" textAnchor="middle" fill="rgba(183,227,74,0.9)" fontSize="22">
@@ -113,17 +109,13 @@ export function ProcessIllustration({ stageId, stageNum }: { stageId: string; st
   )
 }
 
-interface ProcessTimelineProps {
-  activeId?: string
-}
-
-export function ProcessTimeline({ activeId }: ProcessTimelineProps) {
+export function ProcessTimeline({ activeId }: { activeId?: string }) {
   const navigate = useNavigate()
   const location = useLocation()
   const initialFromHash = location.hash.replace('#', '')
   const initial = processStages.find((item) => item.id === initialFromHash)?.id
   const [active, setActive] = useState<string>(initial ?? activeId ?? processStages[0].id)
-  const index = processStages.findIndex((item) => item.id === active)
+  const index = Math.max(0, processStages.findIndex((item) => item.id === active))
 
   useEffect(() => {
     const fromHash = location.hash.replace('#', '')
@@ -154,15 +146,15 @@ export function ProcessTimeline({ activeId }: ProcessTimelineProps) {
         ))}
       </div>
 
-      <section id={active}>
-        <div className="process-stage">
+      <section id={active} aria-label={`Этап ${processStages[index].title}`}>
+        <div className="process-stage" key={active}>
           <div className="process-stage__head">
             <div className="process-stage__num">{processStages[index].num}</div>
             <h2>{processStages[index].title}</h2>
           </div>
           <div className="process-stage__grid">
             <div className="process-stage__body">
-              <p>{processStages[index].description}</p>
+              <p className="lead">{processStages[index].description}</p>
               <h3 style={{ marginTop: 20 }}>Что включает этап</h3>
               <ul className="checklist">
                 {processStages[index].details.map((line) => (
@@ -201,34 +193,25 @@ export function ProcessTimeline({ activeId }: ProcessTimelineProps) {
           </div>
           <div className="process-actions">
             {index > 0 ? (
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => setStage(processStages[index - 1].id)}
-              >
+              <button type="button" className="btn btn--ghost" onClick={() => setStage(processStages[index - 1].id)}>
+                <Icon name="arrow" size={16} style={{ transform: 'rotate(180deg)' }} />
                 Предыдущий этап
               </button>
             ) : null}
             {index < processStages.length - 1 ? (
-              <button
-                type="button"
-                className="btn btn--lime"
-                onClick={() => setStage(processStages[index + 1].id)}
-              >
+              <button type="button" className="btn btn--lime" onClick={() => setStage(processStages[index + 1].id)}>
                 Следующий этап
-                <svg className="btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M13 6l6 6-6 6M13 6v12" />
-                </svg>
+                <Icon name="arrow" size={16} />
               </button>
-            ) : null}
-            <Link
-              className={`btn ${index < processStages.length - 1 ? 'btn--ghost' : 'btn--lime'}`}
-              to="/contacts"
-            >
-              Обсудить строительство{' '}
-              <svg className="btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M13 6l6 6-6 6M13 6v12" />
-              </svg>
+            ) : (
+              <Link className="btn btn--lime" to="/projects">
+                Перейти к проектам
+                <Icon name="arrow" size={16} />
+              </Link>
+            )}
+            <Link className={`btn ${index < processStages.length - 1 ? 'btn--ghost' : 'btn--lime'}`} to="/contacts">
+              Обсудить строительство
+              <Icon name="arrow" size={16} />
             </Link>
           </div>
         </div>

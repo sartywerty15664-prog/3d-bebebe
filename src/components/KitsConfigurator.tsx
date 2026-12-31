@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { kitNeeds } from '../data/content'
+import { Icon } from './Icon'
 
 export function KitsConfigurator() {
   const [area, setArea] = useState('')
@@ -119,13 +120,7 @@ export function KitsConfigurator() {
           <div className="note">
             <svg className="note__icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" fill="none" />
-              <path
-                d="M12 8v4M12 16l-2-2"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              <path d="M12 8v4M12 16l-2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             Состав комплектации определяется выбранным проектом и условиями объекта. Итоговый
             перечень элементов согласуется до начала работ.
@@ -150,7 +145,7 @@ export function KitsConfigurator() {
             </p>
             <h3 style={{ margin: 0 }}>Параметры для обсуждения</h3>
           </div>
-          <div className="kit-summary__rows">
+          <dl className="kit-summary__rows">
             <div className="kit-summary__row">
               <dt>Площадь</dt>
               <dd>{area || '—'}</dd>
@@ -171,7 +166,7 @@ export function KitsConfigurator() {
               <dt>Готовность</dt>
               <dd>{ready ? 'Параметры выбраны' : 'Выбраны не все параметры'}</dd>
             </div>
-          </div>
+          </dl>
           <div className="kit-summary__foot">
             <p className="tiny kit-disclaimer">
               Сводка помогает описать задачу. Состав комплектации и стоимость определяются
@@ -182,9 +177,7 @@ export function KitsConfigurator() {
               to={`/contacts?topic=${encodeURIComponent('Комплектация строительства')}&summary=${encodeURIComponent(summary)}`}
             >
               Обсудить комплектацию
-              <svg className="btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M13 6l6 6-6 6M13 6v12" />
-              </svg>
+              <Icon name="arrow" size={16} />
             </Link>
           </div>
         </aside>

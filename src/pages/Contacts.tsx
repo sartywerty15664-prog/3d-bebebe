@@ -3,6 +3,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { Layout } from '../components/Layout'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { ContactForm } from '../components/ContactForm'
+import { Reveal } from '../components/Reveal'
 import { Icon } from '../components/Icon'
 import { contactFields, projects } from '../data/content'
 
@@ -56,19 +57,20 @@ export function Contacts() {
           aside={
             <p className="lead">
               Свяжитесь с нами удобным способом или оставьте заявку через форму ниже — она поможет
-              обсудить проект и комплектацию.
+              обсудить проект и комплектацию. Конкретные контактные данные указываются в этом
+              разделе, когда они доступны.
             </p>
           }
         />
         <div className="contact-info-grid">
-          {contactFields.map((field) => (
-            <div key={field.id} className="contact-info-card">
+          {contactFields.map((field, index) => (
+            <Reveal as="article" key={field.id} className="contact-info-card" delay={index * 60}>
               <span className="contact-info-card__label">{field.label}</span>
               <span className="contact-info-card__value contact-info-card__value--empty">
                 {field.value}
               </span>
               <span className="contact-info-card__hint">{field.hint}</span>
-            </div>
+            </Reveal>
           ))}
         </div>
         {projectSlug ? (
@@ -108,15 +110,11 @@ export function Contacts() {
               text: 'Подберём архитектурное решение и обсудим порядок дальнейшей работы, комплектацию и подготовку расчёта.',
             },
           ].map((item, index) => (
-            <article
-              key={item.title}
-              className="card reveal"
-              style={{ '--reveal-delay': `${80 + index * 70}ms` } as React.CSSProperties}
-            >
+            <Reveal as="article" key={item.title} className="card" delay={index * 70}>
               <p className="card__kicker">{item.kicker}</p>
               <h3 className="card__title">{item.title}</h3>
               <p className="card__text">{item.text}</p>
-            </article>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -147,13 +145,7 @@ export function Contacts() {
             <div className="note" style={{ marginTop: 24 }}>
               <svg className="note__icon" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                <path
-                  d="M12 8v4M12 16l-2-2"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M12 8v4M12 16l-2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               Контактные данные и состав комплектации уточняются в переписке или на консультации.
             </div>

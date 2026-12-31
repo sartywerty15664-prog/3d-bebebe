@@ -5,22 +5,35 @@ import { PageHero, SectionHead } from '../components/PageHero'
 import { ConstructionScene } from '../components/ConstructionScene'
 import { ProjectArt } from '../components/ProjectArt'
 import { Accordion } from '../components/Accordion'
+import { Reveal } from '../components/Reveal'
 import {
   faqs,
-  homeFaqIds,
+  heroCta,
+  heroMarquee,
+  heroMetrics,
   homeDirections,
   homeAdvantages,
-  heroStats,
-  projects,
-  processStages,
-  aboutBlocks,
-  technologySteps,
   kitBlocks,
+  processStages,
+  projects,
 } from '../data/content'
 import { Icon } from '../components/Icon'
 import type { AccordionItem } from '../components/Accordion'
 
-const faqItems = homeFaqIds
+const faqItems = [
+  'faq-panels-1',
+  'faq-panels-2',
+  'faq-projects-1',
+  'faq-projects-3',
+  'faq-kits-1',
+  'faq-kits-2',
+  'faq-delivery-1',
+  'faq-construction-2',
+  'faq-construction-3',
+  'faq-pricing-2',
+  'faq-cooperation-1',
+  'faq-cooperation-3',
+]
   .map((id) => faqs.find((item) => item.id === id))
   .filter(Boolean) as AccordionItem[]
 
@@ -35,27 +48,58 @@ export function Home() {
 
   return (
     <Layout>
-      <PageHero
-        eyebrow="Арбалит ДВ · арболитовые панели"
-        title="Строительство домов из арболитовых панелей"
-        lead="Современный подход к строительству загородных домов. Продуманные проекты, арболитовые панели и комплексный подход к реализации строительных решений."
-        breadcrumbs={[{ label: 'Главная' }]}
-        meta={heroStats.map((item) => `${item.label}: ${item.value}`)}
-        actions={[
-          <Link key="projects" className="btn btn--lime" to="/projects">
-            Смотреть проекты
-            <Icon name="arrow" size={16} />
-          </Link>,
-          <Link key="technology" className="btn btn--ghost" to="/technology">
-            Узнать о технологии
-          </Link>,
-          <Link key="contacts" className="btn btn--ghost" to="/contacts">
-            Обсудить строительство
-          </Link>,
-        ]}
-      >
-        <ConstructionScene />
-      </PageHero>
+      <section className="hero">
+        <div className="container hero__inner">
+          <div className="hero__copy">
+            <p className="eyebrow hero__eyebrow">Арбалит ДВ · строительство домов из арболитовых панелей</p>
+            <h1 className="hero__title">
+              Дом из готовых
+              <span className="hero__title-accent"> арболитовых панелей</span>
+            </h1>
+            <p className="hero__lead">
+              Проектируем, подбираем комплектацию и организуем строительство: от архитектурного
+              решения до монтажа панелей, доставки и завершения работ. Прозрачный состав,
+              понятные этапы и одна точка ответственности.
+            </p>
+            <div className="hero__actions">
+              {heroCta.map((action) => (
+                <Link
+                  key={action.href}
+                  className={action.primary ? 'btn btn--lime' : 'btn btn--ghost'}
+                  to={action.href}
+                >
+                  {action.label}
+                  <Icon name="arrow" size={16} />
+                </Link>
+              ))}
+            </div>
+            <div className="hero__metrics">
+              {heroMetrics.map((metric) => (
+                <div className="hero__metric" key={metric.label}>
+                  <span className="hero__metric-value">
+                    {metric.value}
+                    {metric.suffix}
+                  </span>
+                  <span className="hero__metric-label">{metric.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="hero__visual">
+            <ConstructionScene />
+          </div>
+        </div>
+        <div className="hero__marquee" aria-hidden="true">
+          <div className="hero__marquee-track">
+            {[...heroMarquee, ...heroMarquee].map((item, index) => (
+              <span key={`${item}-${index}`} className="hero__marquee-item">
+                {item}
+                <Icon name="arrow-up-right" size={14} />
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="section">
         <SectionHead
@@ -63,22 +107,20 @@ export function Home() {
           title="Продуманный подход к строительству"
           aside={
             <p className="lead">
-              Мы объединяем архитектурные решения, современный материал и организацию работ в
-              понятную последовательность — от выбора проекта до готового дома.
+              Мы объединяем архитектурные решения, материал и организацию работ в понятную
+              последовательность — от выбора проекта до готового дома. Важно, чтобы каждая часть
+              комплектации связана с проектом, а не разбиралась по ходу работ.
             </p>
           }
         />
         <div className="grid grid--4">
           {homeAdvantages.map((advantage, index) => (
-            <article
-              key={advantage.id}
-              className="card reveal"
-              style={{ '--reveal-delay': `${100 + index * 70}ms` } as React.CSSProperties}
-            >
+            <Reveal as="article" key={advantage.id} className="card" delay={index * 70}>
               <p className="card__kicker">{advantage.kicker}</p>
               <h3 className="card__title">{advantage.title}</h3>
               <p className="card__text">{advantage.text}</p>
-            </article>
+              <p className="tiny muted card__meta">{advantage.meta}</p>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -89,57 +131,57 @@ export function Home() {
             <p className="eyebrow">О компании</p>
             <h2 style={{ marginTop: 16 }}>Строительство с продуманным подходом</h2>
             <p className="lead" style={{ marginTop: 22, marginBottom: 18 }}>
-              Арбалит ДВ — проект, посвящённый строительству домов из арболитовых панелей. Основное
-              направление — представление архитектурных решений, знакомство с технологией
-              строительства и подбор комплектации для будущего дома.
+              Арбалит ДВ — работа в направлении строительства домов из арболитовых панелей. Мы
+              показываем архитектурные решения, объясняем технологию и помогаем подобрать
+              комплектацию для конкретного дома, чтобы заказчик понимал, что происходит на каждом
+              этапе и что связано с проектом.
             </p>
             <p className="lead" style={{ marginBottom: 22 }}>
-              Мы уделяем внимание каждому этапу: от выбора проекта до организации строительных
-              работ. На сайте собрана информация, которая помогает познакомиться с особенностями
-              строительства и возможными вариантами реализации проекта.
+              Это важно при работе с готовыми панелями: состав элементов, порядок монтажа и
+              организация доставки зависят от проекта и условий площадки. Поэтому информация на
+              сайте разделена на понятные блоки — материал, проекты, комплектацию и этапы, — чтобы
+              можно было перейти к нужному разделу без лишней суеты.
             </p>
             <ul className="checklist">
-              {aboutBlocks.map((block) => (
-                <li key={block.id}>{block.title}</li>
-              ))}
+              <li>Архитектурные решения с разной этажностью и планировкой.</li>
+              <li>Знакомство с технологией строительства из арболитовых панелей.</li>
+              <li>Подбор комплектации под выбранный проект.</li>
+              <li>Организация доставки, разгрузки и последовательности работ.</li>
             </ul>
-            <div style={{ marginTop: 26 }}>
+            <div style={{ marginTop: 26, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link className="btn btn--ghost" to="/about">
                 Подробнее о компании <Icon name="arrow" size={16} />
               </Link>
+              <Link className="btn btn--lime" to="/projects">
+                Каталог проектов
+              </Link>
             </div>
           </div>
-          <div
-            className="art-frame art-frame--wide reveal"
-            style={{ '--reveal-delay': '120ms' } as React.CSSProperties}
-          >
+          <Reveal className="art-frame art-frame--wide" delay={120}>
             <div className="art-frame__grid" />
             <div className="art-frame__corner art-frame__corner--tl" />
             <div className="art-frame__corner art-frame__corner--br" />
-            <ProjectArt variant={1} label="Дом из арболитовых панелей: архитектурное решение" />
-          </div>
+            <ProjectArt variant={1} label="Дом из арболитовых панелей: архитектурное решение" caption="Архитектурное решение: объём, проёмы и связь зон" />
+          </Reveal>
         </div>
       </section>
 
       <section className="section">
         <SectionHead
           eyebrow="Направления"
-          title="Основные направления"
+          title="Что мы делаем"
           aside={
             <p className="lead">
               Архитектура, технология и комплектация связаны между собой и рассматриваются вместе
-              для каждого будущего дома.
+              для каждого будущего дома. Вместо общего описания ниже — четыре конкретных направления
+              работы.
             </p>
           }
         />
-        <div className="grid grid--3">
+        <div className="grid grid--4">
           {homeDirections.map((direction, index) => (
-            <article
-              key={direction.id}
-              className="card reveal"
-              style={{ '--reveal-delay': `${100 + index * 80}ms` } as React.CSSProperties}
-            >
-              <div className="card__art" style={{ aspectRatio: '16 / 10', minHeight: 200 }}>
+            <Reveal as="article" key={direction.id} className="card card--link" delay={index * 70}>
+              <div className="card__art" style={{ aspectRatio: '16 / 10', minHeight: 180 }}>
                 <ProjectArt variant={index + 2} label={direction.title} />
               </div>
               <div className="card__body">
@@ -151,7 +193,7 @@ export function Home() {
                   Подробнее <Icon name="arrow" size={14} />
                 </Link>
               </div>
-            </article>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -162,30 +204,23 @@ export function Home() {
           title="Технология строительства из арболитовых панелей"
           aside={
             <p className="lead">
-              Арболитовые панели представляют собой строительные элементы на основе арболита. Они
-              используются при создании стеновых конструкций. Конкретная конструкция дома,
-              соединения элементов и порядок монтажа определяются проектной документацией.
+              Арболитовые панели — готовые стеновые элементы на основе арболита. Конкретная
+              конструкция дома, соединения элементов и порядок монтажа определяются проектной
+              документацией, а параметры материала — документацией производителя.
             </p>
           }
         />
         <div className="grid grid--split split-reverse">
-          <div
-            className="art-frame art-frame--tall reveal"
-            style={{ '--reveal-delay': '100ms' } as React.CSSProperties}
-          >
+          <Reveal className="art-frame art-frame--tall" delay={100}>
             <div className="art-frame__grid" />
             <div className="art-frame__corner art-frame__corner--tl" />
             <div className="art-frame__corner art-frame__corner--br" />
-            <ProjectArt variant={5} label="Сборка дома из арболитовых панелей" />
-          </div>
+            <ProjectArt variant={5} label="Сборка дома из арболитовых панелей" caption="Сборка: объём, проёмы и последовательность монтажа" />
+          </Reveal>
           <div>
             <ol className="sequence-list">
-              {technologySteps.map((step, index) => (
-                <li
-                  key={step.id}
-                  className="sequence-list__item reveal"
-                  style={{ '--reveal-delay': `${60 + index * 50}ms` } as React.CSSProperties}
-                >
+              {processStages.map((step, index) => (
+                <Reveal as="li" key={step.id} className="sequence-list__item" delay={index * 40}>
                   <span className="sequence-list__num">{step.num}</span>
                   <div>
                     <strong>{step.title}</strong>
@@ -193,12 +228,15 @@ export function Home() {
                       {step.short}
                     </p>
                   </div>
-                </li>
+                </Reveal>
               ))}
             </ol>
-            <div style={{ marginTop: 24 }}>
+            <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link className="btn btn--ghost" to="/technology">
                 Изучить технологию <Icon name="arrow" size={16} />
+              </Link>
+              <Link className="btn btn--lime" to="/process">
+                Все этапы
               </Link>
             </div>
           </div>
@@ -211,25 +249,19 @@ export function Home() {
           title="Проекты домов"
           aside={
             <p className="lead">
-              Подберите архитектурное решение, которое соответствует вашим представлениям о будущем
-              доме. В каталоге представлены различные варианты домов с разной этажностью и
-              организацией пространства.
+              Шесть архитектурных решений: одноэтажные дома, двухэтажные дома, дома с пристройкой
+              и дом с гаражом. Для каждого проекта есть описание, особенности архитектуры и
+              отдельная страница с деталями.
             </p>
           }
         />
         <div className="grid grid--3">
           {featured.map((project, index) => (
-            <article
-              key={project.slug}
-              className="card project-card reveal"
-              style={{ '--reveal-delay': `${120 + index * 90}ms` } as React.CSSProperties}
-            >
+            <Reveal as="article" key={project.slug} className="card project-card" delay={index * 80}>
               <Link to={`/projects/${project.slug}`} className="project-card__link">
                 <div className="card__art">
                   <ProjectArt variant={project.artVariant} label={project.title} />
-                  <span className="pill card__art-badge" style={{ top: 12, right: 12, left: 'auto', bottom: 'auto' }}>
-                    {project.floors}
-                  </span>
+                  <span className="pill card__art-badge">{project.floors}</span>
                   <div className="card__art-caption">
                     <span>{project.category}</span>
                     <span>Арболитовые панели</span>
@@ -246,12 +278,12 @@ export function Home() {
                   </div>
                 </div>
               </Link>
-            </article>
+            </Reveal>
           ))}
         </div>
         <div style={{ marginTop: 24, textAlign: 'center' }}>
           <Link className="btn btn--ghost" to="/projects">
-            Смотреть все проекты <Icon name="arrow" size={16} />
+            Смотреть все шесть проектов <Icon name="arrow" size={16} />
           </Link>
         </div>
       </section>
@@ -262,34 +294,31 @@ export function Home() {
           title="Комплектация строительства"
           aside={
             <p className="lead">
-              Комплектация подбирается с учётом выбранного проекта и необходимых строительных
-              элементов. Состав комплекта необходимо согласовать до начала реализации проекта.
+              Комплектация подбирается с учётом выбранного проекта и необходимых элементов. Состав
+              комплектации и условия поставки согласуются до начала работ, поэтому состав не
+              предполагается универсальным.
             </p>
           }
         />
         <div className="grid grid--3">
           {kitBlocks.map((block, index) => (
-            <article
-              key={block.id}
-              className="card reveal"
-              style={{ '--reveal-delay': `${80 + index * 60}ms` } as React.CSSProperties}
-            >
+            <Reveal as="article" key={block.id} className="card" delay={index * 60}>
               <p className="card__kicker">{block.num}</p>
               <h3 className="card__title">{block.title}</h3>
               <p className="card__text">{block.text}</p>
-            </article>
+            </Reveal>
           ))}
-          <article className="card reveal" style={{ '--reveal-delay': '380ms' } as React.CSSProperties}>
-            <p className="card__kicker">06 / Подход</p>
-            <h3 className="card__title">Согласование до начала работ</h3>
+          <Reveal as="article" className="card card--link" delay={360}>
+            <p className="card__kicker">06 / Согласование</p>
+            <h3 className="card__title">Состав до начала работ</h3>
             <p className="card__text">
-              Состав комплектации и условия поставки обсуждаются заранее, чтобы каждый элемент
-              соответствовал выбранному проекту.
+              Перечень элементов, условия поставки и порядок разгрузки согласуются до начала
+              реализации проекта. Так состав приходится на проект и объект, а не на общий шаблон.
             </p>
             <Link className="card__link text-link" to="/kits">
               Подробнее о комплектации <Icon name="arrow" size={14} />
             </Link>
-          </article>
+          </Reveal>
         </div>
       </section>
 
@@ -299,14 +328,15 @@ export function Home() {
           title="От идеи до готового дома"
           aside={
             <p className="lead">
-              Восемь последовательных этапов помогают выстроить работу над будущим домом: от
-              первой консультации до итоговой проверки выполненных работ.
+              Восемь этапов помогают выстроить работу над будущим домом: от первой консультации
+              и обсуждения требований до расчёта, подготовки, доставки, строительства и итоговой
+              проверки.
             </p>
           }
         />
         <ol className="process-grid">
-          {processStages.map((stage) => (
-            <li key={stage.id} className="process-step">
+          {processStages.map((stage, index) => (
+            <Reveal as="li" key={stage.id} className="process-step" delay={index * 40}>
               <div className="process-step__head">
                 <span className="process-step__num">{stage.num}</span>
                 <span className="process-step__time">Этап</span>
@@ -316,7 +346,7 @@ export function Home() {
               <Link className="text-link" to={`/process#${stage.id}`}>
                 Подробнее <Icon name="arrow" size={14} />
               </Link>
-            </li>
+            </Reveal>
           ))}
         </ol>
         <div style={{ marginTop: 24, textAlign: 'center' }}>
@@ -343,7 +373,7 @@ export function Home() {
             <h2 className="cta-section__title">Обсудим ваш будущий дом</h2>
             <p className="lead" style={{ marginTop: 16 }}>
               Расскажите о своих пожеланиях, выберите интересующий проект и обсудите возможные
-              варианты комплектации.
+              варианты комплектации. Так вы сможете определить следующий шаг без лишних шагов.
             </p>
           </div>
           <div className="cta-section__actions">

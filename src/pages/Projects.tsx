@@ -4,6 +4,7 @@ import { Layout } from '../components/Layout'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { ProjectArt } from '../components/ProjectArt'
+import { Reveal } from '../components/Reveal'
 import { projects } from '../data/content'
 import { Icon } from '../components/Icon'
 
@@ -50,7 +51,7 @@ export function Projects() {
       <PageHero
         eyebrow="Каталог"
         title="Проекты домов"
-        lead="Подберите архитектурное решение, которое соответствует вашим представлениям о будущем доме. В каталоге представлены различные варианты домов с разной этажностью и организацией пространства."
+        lead="Подберите архитектурное решение, которое соответствует вашим представлениям о будущем доме. В каталоге шесть проектов с разной этажностью и организацией пространства."
         breadcrumbs={[
           { label: 'Главная', href: '/' },
           { label: 'Проекты' },
@@ -130,17 +131,11 @@ export function Projects() {
         ) : (
           <div className="projects-grid">
             {filtered.map((project, index) => (
-              <article
-                key={project.slug}
-                className="card project-card reveal"
-                style={{ '--reveal-delay': `${60 + index * 50}ms` } as React.CSSProperties}
-              >
+              <Reveal as="article" key={project.slug} className="card project-card" delay={index * 50}>
                 <Link to={`/projects/${project.slug}`} className="project-card__link">
                   <div className="card__art">
                     <ProjectArt variant={project.artVariant} label={project.title} />
-                    <span className="pill card__art-badge" style={{ top: 12, right: 12, left: 'auto' }}>
-                      {project.floors}
-                    </span>
+                    <span className="pill card__art-badge">{project.floors}</span>
                     <div className="card__art-caption">
                       <span>{project.category}</span>
                       <span>Арболитовые панели</span>
@@ -157,7 +152,7 @@ export function Projects() {
                     </div>
                   </div>
                 </Link>
-              </article>
+              </Reveal>
             ))}
           </div>
         )}
@@ -170,7 +165,7 @@ export function Projects() {
           aside={
             <p className="lead">
               Проект должен соответствовать не только пожеланиям, но и условиям участка, доступной
-              комплектации и планируемому образу жизни.
+              комплектации и планируемому образу жизни. Ниже — три опоры выбора.
             </p>
           }
         />
@@ -179,28 +174,24 @@ export function Projects() {
             {
               kicker: '01 / Этажность',
               title: 'Определите этажность',
-              text: 'Одноэтажные решения дают компактную планировку без лестниц, двухэтажные позволяют разделить общие и приватные зоны по уровням.',
+              text: 'Одноэтажные решения дают компактную планировку без лестниц, двухэтажные позволяют разделить общие и приватные зоны по уровням. Это влияет на состав помещений и организацию перемещений.',
             },
             {
               kicker: '02 / Планировка',
               title: 'Продумайте пространство',
-              text: 'Обратите внимание на состав помещений, расположение общей зоны, приватных комнат и входа. Пожелания к планировке обсуждаются с проектировщиком.',
+              text: 'Обратите внимание на состав помещений, расположение общей зоны, приватных комнат и входа. Пожелания к планировке обсуждаются с проектировщиком, чтобы решение совпадало с задачей.',
             },
             {
               kicker: '03 / Участок',
               title: 'Оцените условия участка',
-              text: 'Доступ к площадке, возможность разгрузки и организация пространства вокруг дома влияют на выбор решения и комплектации.',
+              text: 'Доступ к площадке, возможность разгрузки и организация пространства вокруг дома влияют на выбор решения и комплектации. Это стоит обсудить до выбора проекта.',
             },
           ].map((item, index) => (
-            <article
-              key={item.title}
-              className="card reveal"
-              style={{ '--reveal-delay': `${80 + index * 70}ms` } as React.CSSProperties}
-            >
+            <Reveal as="article" key={item.title} className="card" delay={index * 70}>
               <p className="card__kicker">{item.kicker}</p>
               <h3 className="card__title">{item.title}</h3>
               <p className="card__text">{item.text}</p>
-            </article>
+            </Reveal>
           ))}
         </div>
         <div style={{ marginTop: 24, textAlign: 'center' }}>

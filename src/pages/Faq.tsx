@@ -4,6 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import { Layout } from '../components/Layout'
 import { PageHero, SectionHead } from '../components/PageHero'
 import { Accordion } from '../components/Accordion'
+import { Reveal } from '../components/Reveal'
 import { faqCategories, faqs } from '../data/content'
 import { Icon } from '../components/Icon'
 
@@ -70,6 +71,8 @@ export function Faq() {
           aside={
             <p className="lead">
               Воспользуйтесь поиском или выберите тему, чтобы быстрее найти нужный ответ.
+              Ответы носят общий информационный характер и не заменяют проектную документацию и
+              консультацию.
             </p>
           }
         />
@@ -111,11 +114,7 @@ export function Faq() {
           <div>
             <div className="faq-results">
               <span>Найдено вопросов: {filtered.length}</span>
-              <button
-                type="button"
-                className="text-link--light text-link"
-                onClick={resetFilters}
-              >
+              <button type="button" className="text-link--light text-link" onClick={resetFilters}>
                 Сбросить
               </button>
             </div>
@@ -139,6 +138,49 @@ export function Faq() {
               </>
             )}
           </div>
+        </div>
+      </section>
+
+      <section className="section section--tight">
+        <SectionHead
+          eyebrow="Не нашли ответ"
+          title="Остались вопросы?"
+          aside={
+            <p className="lead">
+              Если нужного ответа нет, опишите задачу — мы постараемся помочь и определить
+              следующий шаг.
+            </p>
+          }
+        />
+        <div className="grid grid--3">
+          {[
+            {
+              kicker: '01 / Материал',
+              title: 'Уточнить параметры',
+              text: 'Если нужно понять, какие характеристики и документы важны для выбора панелей, начните с обсуждения проекта и источников данных.',
+            },
+            {
+              kicker: '02 / Проект',
+              title: 'Сравнить варианты',
+              text: 'Если выбирается между несколькими домами, полезно сравнить их по этажности, планировке и условиям участка.',
+            },
+            {
+              kicker: '03 / Следующий шаг',
+              title: 'Обсудить задачу',
+              text: 'Оставьте заявку с описанием задачи — так вы быстрее перейдёте от общих вопросов к конкретному плану действий.',
+            },
+          ].map((item, index) => (
+            <Reveal as="article" key={item.title} className="card" delay={index * 70}>
+              <p className="card__kicker">{item.kicker}</p>
+              <h3 className="card__title">{item.title}</h3>
+              <p className="card__text">{item.text}</p>
+            </Reveal>
+          ))}
+        </div>
+        <div style={{ marginTop: 24, textAlign: 'center' }}>
+          <Link className="btn btn--lime" to="/contacts">
+            Задать вопрос <Icon name="arrow" size={16} />
+          </Link>
         </div>
       </section>
 
