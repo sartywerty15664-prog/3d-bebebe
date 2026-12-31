@@ -5,7 +5,7 @@ import { PageHero } from '../components/PageHero'
 import { Icon } from '../components/Icon'
 
 export function NotFound() {
-  usePageMeta({ title: 'Страница не найдена', description: 'Страница не найдена.', noindex: true })
+  usePageMeta({ title: 'Страница не найдена', description: 'Страница не найдена.' })
   return (
     <Layout>
       <section className="not-found">

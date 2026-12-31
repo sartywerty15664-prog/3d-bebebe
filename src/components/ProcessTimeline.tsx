@@ -194,14 +194,14 @@ export function ProcessTimeline({ activeId }: ProcessTimelineProps) {
               </button>
             ) : null}
             {index < processStages.length - 1 ? (
-              <Link className="btn btn--lime" to={`/process#${processStages[index + 1].id}`}>
+              <button type="button" className="btn btn--lime" onClick={() => setStage(processStages[index + 1].id)}>
                 Следующий этап
                 <svg className="btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M13 6l6 6-6 6M13 6v12" />
                 </svg>
-              </Link>
+              </button>
             ) : null}
-            <Link className="btn btn--lime" to="/contacts">
+            <Link className={`btn ${index < processStages.length - 1 ? 'btn--ghost' : 'btn--lime'}`} to="/contacts">
               Обсудить этот этап <svg className="btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6l6 6-6 6M13 6v12"/></svg>
             </Link>
           </div>

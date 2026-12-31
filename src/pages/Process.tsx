@@ -5,7 +5,7 @@ import { ProcessTimeline } from '../components/ProcessTimeline'
 import { Icon } from '../components/Icon'
 
 export function Process() {
-  usePageMeta({ title: 'Процесс', description: 'Восемь этапов строительства из арболитовых панелей.' })
+  usePageMeta({ title: 'Этапы строительства', description: 'Восемь этапов строительства из арболитовых панелей: от консультации и проекта до доставки, монтажа и итога.' })
   return (
     <Layout>
       <PageHero
@@ -24,6 +24,11 @@ export function Process() {
       />
 
       <section className="section">
+        <SectionHead
+          eyebrow="Схема"
+          title="Этапы последовательно"
+          aside={<p className="lead">Переключайте этапы в списке слева; на мобильном — в горизонтальной полосе.</p>}
+        />
         <ProcessTimeline />
       </section>
 

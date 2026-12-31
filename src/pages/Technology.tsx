@@ -8,7 +8,7 @@ import { techFaq } from '../data/content'
 import { Icon } from '../components/Icon'
 
 export function Technology() {
-  usePageMeta({ title: 'Технология', description: 'Технология арболита: что это, состав материала и как монтируются панели.' })
+  usePageMeta({ title: 'Технология', description: 'Что такое арболит, как устроены панели и как проходит монтаж. Общая технология без неподтверждённых числовых характеристик.' })
   return (
     <Layout>
       <PageHero

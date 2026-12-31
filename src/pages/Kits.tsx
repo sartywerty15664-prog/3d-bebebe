@@ -8,7 +8,7 @@ import { kitIncluded, kitMayNotInclude, kitNeeds, kitProcessSteps, kitCompareRow
 import { Icon } from '../components/Icon'
 
 export function Kits() {
-  usePageMeta({ title: 'Конструкторские наборы', description: 'Конструкторские наборы из арболитовых панелей: состав и расчёт.' })
+  usePageMeta({ title: 'Конструкторские наборы', description: 'Варианты комплектации домов из арболитовых панелей: что входит, что требует уточнения и как запросить расчёт. Цены не указаны.' })
   return (
     <Layout>
       <PageHero
@@ -79,6 +79,14 @@ export function Kits() {
             </ul>
           </div>
         </div>
+        <div className="note" style={{ marginTop: 20 }}>
+          <svg className="note__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" fill="none" />
+            <path d="M12 8v4M12 16l-2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Состав набора не является прайс-листом. Конкретный список панелей и элементов
+          формируется под проект и условия поставки; цены и сроки на этом сайте не указаны.
+        </div>
       </section>
 
       <section className="section">
@@ -102,7 +110,11 @@ export function Kits() {
       <KitsConfigurator />
 
       <section className="section">
-        <SectionHead eyebrow="Сравнение" title="Сравнение возможного состава" />
+        <SectionHead
+          eyebrow="Сравнение"
+          title="Сравнение возможного состава"
+          aside={<p className="lead">Демонстрационная структура: что обычно уточняется и на что влияет.</p>}
+        />
         <div className="table-wrap">
           <table className="data-table">
             <caption>Сравнение по типам элементов (демонстрационная структура)</caption>

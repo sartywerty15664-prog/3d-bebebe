@@ -157,13 +157,14 @@ export function KitsConfigurator() {
             Показан только перечень вводных, которые нужны специалистам для расчёта.
             Стоимость и состав не указаны и не являются офертой.
           </p>
-          <Link to={`/contacts?topic=${encodeURIComponent('Конструкторский набор')}&summary=${encodeURIComponent(summary)}`}>
-            <button className="btn btn--lime btn--block">
-              Запросить расчёт набора
-              <svg className="btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M13 6l6 6-6 6M13 6v12" />
-              </svg>
-            </button>
+          <Link
+            className="btn btn--lime btn--block"
+            to={`/contacts?topic=${encodeURIComponent('Конструкторский набор')}&summary=${encodeURIComponent(summary)}`}
+          >
+            Запросить расчёт набора
+            <svg className="btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13 6l6 6-6 6M13 6v12" />
+            </svg>
           </Link>
         </div>
       </aside>

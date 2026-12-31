@@ -14,22 +14,47 @@ export function ProjectDetail() {
   const [activeImage, setActiveImage] = useState(0)
 
   const project = projects.find((item) => item.slug === slug)
-  usePageMeta({ title: project ? project.title : 'Проект не найден', description: project ? project.short : 'Проект не найден.', noindex: !project })
+  usePageMeta({
+    title: project ? project.title : 'Проект не найден',
+    description: project ? project.short : 'Демонстрационный проект не найден.',
+    noindex: !project,
+  })
   if (!project) {
     return (
       <Layout>
         <PageHero
-          eyebrow="Ошибка"
-          title="Проект не найден"
-          lead="Запрашиваемый демо-проект не существует."
+          eyebrow="Проект не найден"
+          title="Такого демо-проекта нет"
+          lead="Ссылка указывает на отсутствующий проект. Возможно, адрес изменился, а набор проектов пока не расширен."
           breadcrumbs={[
             { label: 'Главная', href: '/' },
             { label: 'Проекты', href: '/projects' },
             { label: 'Проект не найден' },
           ]}
           meta={[]}
+          actions={[
+            <Link key="catalog" className="btn btn--lime" to="/projects">
+              К каталогу проектов
+              <Icon name="arrow" size={16} />
+            </Link>,
+            <Link key="contacts" className="btn btn--ghost" to="/contacts">
+              Обсудить свой объект
+              <Icon name="arrow" size={16} />
+            </Link>,
+          ]}
           footnote={<span className="demo-pill">Демо-контент</span>}
-        />
+        >
+          <div className="meta-list" style={{ marginTop: 24 }}>
+            <div>
+              <dt>Запрашиваемый адрес</dt>
+              <dd>{project ? '—' : (slug ?? '—')}</dd>
+            </div>
+            <div>
+              <dt>Статус</dt>
+              <dd>Проект не найден в демонстрационном каталоге</dd>
+            </div>
+          </div>
+        </PageHero>
       </Layout>
     )
   }
@@ -40,7 +65,7 @@ export function ProjectDetail() {
   }))
 
   return (
-    <Layout variant={['particles']}>
+    <Layout>
       <PageHero
         eyebrow="Демо-проект"
         title={project.title}

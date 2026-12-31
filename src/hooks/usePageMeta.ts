@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
 const SITE_URL = (import.meta.env.VITE_SITE_URL ?? 'https://arbalit-dv.example.com').replace(/\/+$/, '')
+const DEFAULT_IMAGE = `${SITE_URL}/favicon.svg`
 
 function setMeta(attribute: string, key: string, value: string) {
   let element = document.head.querySelector(`meta[${attribute}="${key}"]`)
@@ -13,8 +14,8 @@ function setMeta(attribute: string, key: string, value: string) {
   element.setAttribute('content', value)
 }
 
-function setLink(rel: string, key: string, value: string) {
-  let element = document.head.querySelector(`link[rel="${rel}"][href="${key}"]`)
+function setLink(rel: string, value: string) {
+  let element = document.head.querySelector(`link[rel="${rel}"]`)
   if (!element) {
     element = document.createElement('link')
     element.setAttribute('rel', rel)
@@ -36,19 +37,21 @@ export function usePageMeta({ title, description, type = 'website', noindex = fa
   const canonical = `${SITE_URL}${path === '/' ? '/' : path}`
 
   useEffect(() => {
-    document.title = `${title} — ${SITE_SITE_NAME}`
+    document.title = `${title} — Арбалит ДВ`
     setMeta('name', 'description', description)
     setMeta('property', 'og:title', `${title} — Арбалит ДВ`)
     setMeta('property', 'og:description', description)
     setMeta('property', 'og:type', type)
     setMeta('property', 'og:url', canonical)
+    setMeta('property', 'og:image', DEFAULT_IMAGE)
+    setMeta('property', 'og:locale', 'ru_RU')
     setMeta('name', 'twitter:card', 'summary_large_image')
     setMeta('name', 'twitter:title', `${title} — Арбалит ДВ`)
     setMeta('name', 'twitter:description', description)
+    setMeta('name', 'twitter:image', DEFAULT_IMAGE)
     setMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow')
-    setLink('canonical', canonical, canonical)
+    setLink('canonical', canonical)
+    setLink('image_src', DEFAULT_IMAGE)
     document.documentElement.setAttribute('data-page', path)
   }, [title, description, type, noindex, canonical])
 }
-
-const SITE_SITE_NAME = 'Арбалит ДВ'

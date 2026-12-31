@@ -6,14 +6,13 @@ import { ConstructionScene } from '../components/ConstructionScene'
 import { ProjectArt } from '../components/ProjectArt'
 import { Accordion } from '../components/Accordion'
 import { faqs, homeFaqIds, homeDirections, homeAdvantages, heroStats, projects, processStages } from '../data/content'
-import { Reveal } from '../components/Reveal'
 import { Icon } from '../components/Icon'
 import type { AccordionItem } from '../components/Accordion'
 
 const faqItems = homeFaqIds.map((id) => faqs.find((item) => item.id === id)).filter(Boolean) as AccordionItem[]
 
 export function Home() {
-  usePageMeta({ title: 'Главная', description: 'Арбалит ДВ — демонстрационный сайт: арболитовые панели, дома по проекту и конструкторские наборы.' })
+  usePageMeta({ title: 'Арболитовые панели и дома: демо-сайт', description: 'Арбалит ДВ — демонстрационный сайт: арболитовые панели, дома по проекту и конструкторские наборы. Все проекты и данные — примеры.' })
   const [searchParams] = useSearchParams()
   const topic = searchParams.get('topic')
   const featured = projects.slice(0, 3)
@@ -49,9 +48,7 @@ export function Home() {
           </>
         }
       >
-        <div className="reveal" style={{ '--reveal-delay': '100ms' } as React.CSSProperties} >
-          <ConstructionScene />
-        </div>
+        <ConstructionScene />
       </PageHero>
 
       <section className="section">
@@ -175,19 +172,28 @@ export function Home() {
       </section>
 
       <section className="section">
-        <SectionHead eyebrow="Процесс" title="От обсуждения до сдачи" />
-        <div className="grid grid--4">
+        <SectionHead
+          eyebrow="Процесс"
+          title="От обсуждения до сдачи"
+          aside={<p className="lead">Восемь этапов. Последовательность и состав работ зависят от объекта, проекта и договора; сроки на сайте не обещаются.</p>}
+        />
+        <ol className="process-grid">
           {processStages.map((stage, index) => (
-            <article key={stage.id} className="card reveal" style={{ '--reveal-delay': `${80 + index * 60}ms` } as React.CSSProperties}>
-              <div className="card__kicker">{stage.num}</div>
-              <h3 className="card__title" style={{ fontSize: '1rem' }}>
-                {stage.title}
-              </h3>
-              <p className="card__text tiny muted">{stage.short}</p>
-            </article>
+            <li key={stage.id} className="process-step">
+              <div className="process-step__head">
+                <span className="process-step__num">{stage.num}</span>
+                <span className="process-step__time">Этап {index + 1} из {processStages.length}</span>
+              </div>
+              <h3 className="process-step__title">{stage.title}</h3>
+              <p className="process-step__text">{stage.short}</p>
+              <p className="process-step__detail">{stage.description}</p>
+              <Link className="text-link" to={`/process#${stage.id}`}>
+                Открыть этап <Icon name="arrow" size={14} />
+              </Link>
+            </li>
           ))}
-        </div>
-        <div style={{ marginTop: 20, textAlign: 'center' }}>
+        </ol>
+        <div style={{ marginTop: 24, textAlign: 'center' }}>
           <Link className="btn btn--lime" to="/process">
             Подробнее о процессе <Icon name="arrow" size={16} />
           </Link>
@@ -218,8 +224,15 @@ export function Home() {
       </section>
 
       <section className="cta-section">
-        <div className="container">
-          <SectionHead eyebrow="Обратная связь" title="Обсудим ваш объект" />
+        <div className="container cta-section__inner">
+          <div>
+            <p className="eyebrow">Обратная связь</p>
+            <h2 className="cta-section__title">Обсудим ваш объект</h2>
+            <p className="lead" style={{ marginTop: 16 }}>
+              Опишите задачу: что нужно построить, что уже есть и какие ограничения важны. Дальше
+              мы уточним вводные и предложим следующий шаг. Консультация не заменяет расчёт.
+            </p>
+          </div>
           <div className="cta-section__actions">
             <Link className="btn btn--lime" to="/contacts">
               Запросить консультацию <Icon name="arrow" size={16} />

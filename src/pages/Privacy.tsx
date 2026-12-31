@@ -46,7 +46,7 @@ const sections = [
 ]
 
 export function Privacy() {
-  usePageMeta({ title: 'Политика конфиденциальности', description: 'Политика конфиденциальности (демонстрационная).' })
+  usePageMeta({ title: 'Политика конфиденциальности', description: 'Структурированная демонстрационная политика конфиденциальности с полями для заполнения реквизитами.' })
   return (
     <Layout>
       <PageHero
@@ -73,6 +73,11 @@ export function Privacy() {
       </section>
 
       <section className="section">
+        <SectionHead
+          eyebrow="Структура"
+          title="Разделы политики"
+          aside={<p className="lead">Заготовка на русском языке. Перед публикацией её необходимо проверить с юристом и заполнить реквизиты.</p>}
+        />
         {sections.map((section, index) => (
           <article key={section.title} className="card reveal" style={{ '--reveal-delay': `${60 + index * 40}ms` } as React.CSSProperties}>
             <h2 style={{ fontSize: '1.25rem' }}>{section.title}</h2>
@@ -81,8 +86,36 @@ export function Privacy() {
         ))}
       </section>
 
+      <section className="section">
+        <SectionHead eyebrow="Реквизиты" title="Поля для заполнения владельцем" />
+        <div className="grid grid--2">
+          <div className="card">
+            <p className="card__kicker">Обязательно к заполнению</p>
+            <ul className="checklist">
+              <li>Полное наименование оператора, ИНН, ОГРН и юридический адрес.</li>
+              <li>Контактный канал для обращений по персональным данным.</li>
+              <li>Срок хранения данных и условия передачи третьим лицам.</li>
+              <li>Дата вступления редакции в силу и ссылка на согласие на обработку.</li>
+            </ul>
+          </div>
+          <div className="card">
+            <p className="card__kicker">Проверить перед публикацией</p>
+            <ul className="checklist">
+              <li>Соответствие формулировок применимому законодательству и правилам платформы.</li>
+              <li>Согласование с обладателем сайта и подрядчиками, которые обрабатывают данные.</li>
+              <li>Фактическое поведение формы: какие поля заполняются и куда уходит запрос.</li>
+              <li>Отсутствие утверждений о сборе данных, если их обработки на сайте нет.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <section className="section--tight">
-        <SectionHead eyebrow="Реквизиты" title="Плейсхолдеры" />
+        <SectionHead
+          eyebrow="Реквизиты"
+          title="Плейсхолдеры"
+          aside={<p className="lead">Сейчас в политике нет утверждений о реальном операторе, сборах или хранении данных.</p>}
+        />
         <div className="meta-list">
           <div>
             <dt>Оператор</dt>

@@ -6,7 +6,7 @@ import { ProjectArt } from '../components/ProjectArt'
 import { Icon } from '../components/Icon'
 
 export function About() {
-  usePageMeta({ title: 'О компании', description: 'О компании Арбалит ДВ: арболитовые панели, дома по проекту и конструкторские наборы.' })
+  usePageMeta({ title: 'О компании', description: 'О компании Арбалит ДВ: арболитовые панели, дома по проекту и конструкторские наборы. Подходы к качеству, материалам и сотрудничеству.' })
   return (
     <Layout>
       <PageHero

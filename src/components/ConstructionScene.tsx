@@ -1,143 +1,175 @@
 import { useEffect, useRef } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
-const DURATION = 21000
+const DURATION = 22000
+const PANEL_W = 170
+const PANEL_H = 80
 
 const trolleyKeys: Array<[number, number]> = [
-  [0, 760], [0.7, 680], [1.3, 680], [2.1, 680], [3.3, 295], [4.3, 295],
-  [5.0, 680], [5.7, 680], [6.5, 680], [7.7, 465], [8.7, 465], [9.4, 680],
-  [10.1, 680], [10.9, 680], [12.1, 295], [13.1, 295], [13.8, 680], [14.6, 680],
-  [15.4, 680], [16.6, 465], [17.6, 465], [18.3, 465],
+  [0, 760], [1.6, 760], [3.0, 640], [4.4, 300], [5.6, 300], [7.0, 300], [8.6, 300], [10.0, 760],
+  [11.2, 760], [12.6, 500], [14.0, 500], [15.6, 500], [17.0, 760], [18.4, 760], [19.4, 760],
 ]
 
 const hookKeys: Array<[number, number]> = [
-  [0, 200], [0.7, 200], [1.3, 420], [2.1, 200], [3.3, 200], [4.3, 370],
-  [5.0, 370], [5.7, 420], [6.5, 200], [7.7, 200], [8.7, 370], [9.4, 370],
-  [10.1, 420], [10.9, 200], [12.1, 200], [13.1, 290], [13.8, 290],
-  [14.6, 420], [15.4, 200], [16.6, 200], [17.6, 290], [18.3, 290],
+  [0, 200], [1.6, 200], [2.2, 200], [3.4, 150], [4.4, 430], [5.6, 430], [6.6, 150],
+  [7.6, 200], [8.6, 200], [9.6, 430], [10.8, 430], [11.8, 150], [12.6, 200], [13.6, 200],
+  [14.6, 430], [15.8, 430], [16.8, 150], [17.6, 200], [18.6, 200], [19.8, 200],
 ]
 
-const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
-const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a))
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
-const ramp = (t: number, a: number, b: number) => ease(seg(t, a, b))
-
-function interp(t: number, keys: Array<[number, number]>) {
+const trolleyX = (t: number) => {
+  const keys = trolleyKeys
   if (t <= keys[0][0]) return keys[0][1]
   for (let index = 1; index < keys.length; index += 1) {
     const [time, value] = keys[index]
     if (t <= time) {
-      const prev = keys[index - 1]
-      return prev[1] + (value - prev[1]) * ease(seg(t, prev[0], time))
+      const [prevTime, prevValue] = keys[index - 1]
+      return prevValue + (value - prevValue) * ease((t - prevTime) / (time - prevTime))
     }
   }
   return keys[keys.length - 1][1]
 }
 
+const hookY = (t: number) => 200 - hookLift(t) * 180
+
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+const ramp = (t: number, a: number, b: number) => ease(seg(t, a, b))
+
+const hookLift = (t: number) => {
+  if (t < 1.4 || t > 19.8) return 0
+  const enter = Math.max(0, (t - 1.4) / 0.5)
+  const exit = Math.min(1, (19.8 - t) / 0.6)
+  return Math.min(1, enter * exit)
+}
+
+const PENDING_HOOKS = [
+  { start: 2.2, end: 3.2 },
+  { start: 6.0, end: 7.0 },
+  { start: 9.4, end: 10.4 },
+  { start: 13.4, end: 14.4 },
+  { start: 17.0, end: 18.0 },
+]
+
 function statusFor(t: number) {
-  if (t < 1.0) return 'Площадка и фундамент'
-  if (t < 2.0) return 'Панель на площадке'
-  if (t < 4.4) return 'Подъём и перевозка'
-  if (t < 5.0) return 'Установка панели'
-  if (t < 6.6) return 'Кран возвращается'
-  if (t < 9.5) return 'Следующая панель'
-  if (t < 13.8) return 'Монтаж верхнего ряда'
-  if (t < 18.4) return 'Закрывающая панель'
-  if (t < 20.0) return 'Крыша'
-  if (t < 21.0) return 'Окна и итог'
+  if (t < 1.1) return 'Площадка: подготовленная зона'
+  if (t < 2.2) return 'Фундамент и площадка'
+  if (t < 3.3) return 'Кран на стреле'
+  if (t < 4.4) return 'Трос и крюк к панели'
+  if (t < 5.2) return 'Панель на подвесе'
+  if (t < 6.8) return 'Подъём и перевозка'
+  if (t < 8.0) return 'Опускание на место'
+  if (t < 9.0) return 'Панель установлена'
+  if (t < 11.0) return 'Второй ряд'
+  if (t < 13.5) return 'Третий ряд'
+  if (t < 16.0) return 'Фасад и проёмы'
+  if (t < 18.0) return 'Крыша и итог'
   return 'Готово'
+}
+
+interface SceneNode {
+  name: string
+  element: SVGElement | null
 }
 
 export function ConstructionScene() {
   const svgRef = useRef<SVGSVGElement>(null)
   const statusRef = useRef<HTMLSpanElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
-  const nodesRef = useRef<Map<string, Element>>(new Map())
+  const timeRef = useRef<HTMLSpanElement>(null)
+  const nodesRef = useRef<Map<string, SceneNode>>(new Map())
   const rafRef = useRef<number>(0)
   const reduced = usePrefersReducedMotion()
 
   useEffect(() => {
     const svg = svgRef.current
     if (!svg) return
-    svg.querySelectorAll('[data-anim]').forEach((element) => {
-      const name = element.getAttribute('data-anim')
-      if (name) nodesRef.current.set(name, element)
+    svg.querySelectorAll('[data-scene]').forEach((element) => {
+      const name = element.getAttribute('data-scene')
+      if (name) nodesRef.current.set(name, { name, element: element as SVGElement })
     })
 
-    const node = (name: string) => nodesRef.current.get(name)
+    const node = (name: string) => nodesRef.current.get(name)?.element
     const set = (name: string, attribute: string, value: string | number) => {
       node(name)?.setAttribute(attribute, String(value))
     }
+    const opacity = (name: string, value: number | string) => {
+      const element = node(name)
+      if (element) element.setAttribute('opacity', typeof value === 'number' ? value.toFixed(4) : value)
+    }
+    const transform = (name: string, value: string) => {
+      const element = node(name)
+      if (element) element.setAttribute('transform', value)
+    }
 
-    const apply = (t: number) => {
-      const trolley = interp(t, trolleyKeys)
-      const hook = interp(t, hookKeys)
+    const apply = (time: number) => {
+      const trolley = Math.round(trolleyX(time))
+      const hook = Math.round(hookY(time))
+      const lift = hookLift(time)
 
-      set('ground', 'stroke-dashoffset', String(1 - ramp(t, 0, 0.08)))
-      set('foundation-width', 'width', String(430 * ramp(t, 0.02, 0.14)))
-      set('crane', 'opacity', String(ramp(t, 0.3, 1.1)))
+      set('ground', 'stroke-dashoffset', String((1 - ramp(time, 0.05, 0.16)) * 1000))
+      set('foundation', 'width', String(560 * ramp(time, 0.25, 0.5)))
+      set('crane', 'opacity', String(ramp(time, 1.1, 2.0)))
+      set('crane', 'transform', `translate(0 ${Math.round((1 - ramp(time, 1.1, 2.0)) * -26)})`)
 
       set('trolley', 'transform', `translate(${trolley} 0)`)
-      set('cable-x1', 'x1', trolley)
-      set('cable-x2', 'x2', trolley)
-      set('cable-y2', 'y2', hook)
-      set('hook', 'transform', `translate(${trolley} ${hook})`)
+      set('cable', 'x1', String(trolley))
+      set('cable', 'x2', String(trolley))
+      set('cable', 'y2', String(200 - lift * 180))
+      set('hook', 'transform', `translate(${trolley} ${200 - lift * 180})`)
+      set('hook-lift', 'opacity', String(lift.toFixed(4)))
 
-      const suspended = (inStart: number, inEnd: number, outStart: number, outEnd: number) =>
-        ramp(t, inStart, inEnd) * (1 - ramp(t, outStart, outEnd))
-
-      set('susp1', 'opacity', String(suspended(1.3, 1.9, 4.3, 5.0)))
-      set('susp2', 'opacity', String(suspended(5.7, 6.3, 8.7, 9.4)))
-      set('susp3', 'opacity', String(suspended(10.1, 10.7, 13.1, 13.8)))
-      set('susp4', 'opacity', String(suspended(14.6, 15.2, 17.6, 18.3)))
-
-      set('susp1', 'transform', `translate(${trolley - 85} ${hook + 20})`)
-      set('susp2', 'transform', `translate(${trolley - 85} ${hook + 20})`)
-      set('susp3', 'transform', `translate(${trolley - 85} ${hook + 20})`)
-      set('susp4', 'transform', `translate(${trolley - 85} ${hook + 20})`)
-
-      set('ghost1', 'opacity', String(ramp(t, 4.3, 5.0)))
-      set('ghost2', 'opacity', String(ramp(t, 8.7, 9.4)))
-      set('ghost3', 'opacity', String(ramp(t, 13.1, 13.8)))
-      set('ghost4', 'opacity', String(ramp(t, 17.6, 18.3)))
-
-      const ground = (inStart: number, inEnd: number, outStart: number, outEnd: number) => {
-        const opacity = ramp(t, inStart, inEnd) * (1 - ramp(t, outStart, outEnd))
-        set(`ground-${inStart}`, 'opacity', String(opacity))
-        set(`ground-${inStart}`, 'transform', `translate(0 ${Math.round((1 - ramp(t, inStart, inEnd)) * -30)})`)
+      for (const pending of PENDING_HOOKS) {
+        const visible = ramp(time, pending.start, pending.start + 0.45) * (1 - ramp(time, pending.end, pending.end + 0.6))
+        opacity(`hook-${pending.start.toFixed(1)}`, visible)
       }
 
-      ground(0.8, 1.4, 1.9, 2.3)
-      ground(5.5, 6.1, 6.3, 6.9)
-      ground(9.0, 9.6, 10.0, 10.4)
-      ground(13.2, 13.8, 14.1, 14.5)
+      for (let index = 1; index <= 4; index += 1) {
+        const lifted = ramp(time, 5.0 + index * 1.0, 6.0 + index * 1.0) * (1 - ramp(time, 7.4 + index * 1.0, 8.0 + index * 1.0))
+        opacity(`panel-${index}`, lifted.toFixed(4))
+        transform(`panel-${index}`, `translate(${trolley - 85} ${hook + 30})`)
+      }
 
-      const roofEase = ease(seg(t, 18.3, 19.8))
-      set('roof', 'transform', `translate(${Math.round(1000 * (1 - roofEase))} 0)`)
-      set('roof', 'opacity', String(ramp(t, 18.3, 19.8)))
-      set('details', 'opacity', String(ramp(t, 20.0, 20.8)))
+      for (let index = 1; index <= 5; index += 1) {
+        const op = ramp(time, 2.0 + index * 0.32, 2.7 + index * 0.32)
+        opacity(`ghost-${index}`, op.toFixed(4))
+      }
+      opacity('roof', ramp(time, 18.2, 19.4))
+      transform('roof', `translate(${Math.round(1000 * (1 - ramp(time, 18.2, 19.4)))} 0)`)
+      opacity('details', ramp(time, 19.6, 20.2))
+      opacity('ground-1', ramp(time, 0.55, 1.2))
+      opacity('ground-2', ramp(time, 5.4, 6.1))
+      opacity('ground-3', ramp(time, 9.6, 10.3))
+      opacity('ground-4', ramp(time, 13.6, 14.3))
+      opacity('ground-5', ramp(time, 17.4, 18.1))
 
       if (statusRef.current) {
-        const label = statusFor(t)
+        const label = statusFor(time)
         if (statusRef.current.textContent !== label) statusRef.current.textContent = label
       }
       if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${String(clamp(t / (DURATION / 1000)))})`
+        progressRef.current.style.transform = `scaleX(${String((time / (DURATION / 1000)).toFixed(4))})`
+      }
+      if (timeRef.current) {
+        if (time < DURATION / 1000) {
+          const seconds = time.toFixed(1).padStart(4, '0')
+          timeRef.current.textContent = `${seconds.slice(0, 2)}:${seconds.slice(2)} / 0:22`
+        } else {
+          timeRef.current.textContent = '0:22 / 0:22'
+        }
       }
     }
 
     if (reduced) {
       apply(DURATION / 1000)
-      if (statusRef.current) statusRef.current.textContent = 'Готово · статичная сцена'
+      if (statusRef.current) statusRef.current.textContent = 'Готово · статичная сцена (reduced motion)'
       return
     }
 
     const start = performance.now()
     const tick = (now: number) => {
-      const elapsed = now - start
-      const t = Math.min(DURATION / 1000, elapsed / 1000)
-      apply(t)
-      if (elapsed < DURATION) {
+      const time = Math.min(DURATION / 1000, (now - start) / 1000)
+      apply(time)
+      if (time < DURATION / 1000) {
         rafRef.current = window.requestAnimationFrame(tick)
       } else {
         apply(DURATION / 1000)
@@ -150,168 +182,206 @@ export function ConstructionScene() {
   }, [reduced])
 
   return (
-    <div className="construction-scene">
+    <div className="construction-scene" data-testid="construction-scene">
       <div className="construction-scene__frame">
         <svg
           ref={svgRef}
-          viewBox="0 0 900 600"
+          className="construction-scene__svg"
+          viewBox="0 0 1000 640"
           role="img"
-          aria-label="Анимированная схема монтажа: фундамент, арболитовые панели, стойкий кран, подъём панели, монтаж стен, крыша и окна."
-          preserveAspectRatio="xMidYMid slice"
+          aria-label="Анимированная схема монтажа: фундамент, арболитовые панели, башенный кран, подъём и установка панелей, формирование стен и крыша."
+          preserveAspectRatio="xMidYMid meet"
         >
           <defs>
-            <pattern id="scene-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M40 0H0V40" fill="none" stroke="rgba(243,245,239,0.055)" strokeWidth="1" />
+            <pattern id="scene-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M50 0H0V50" fill="none" stroke="rgba(243,245,239,0.06)" strokeWidth="1" />
             </pattern>
             <linearGradient id="scene-ground" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#0e1b15" />
+              <stop offset="0" stopColor="#10251d" />
               <stop offset="1" stopColor="#0a1410" />
             </linearGradient>
-            <linearGradient id="scene-panel" x1="0" y1="0" x2="0.4" y2="1">
-              <stop offset="0" stopColor="#c9d89a" />
-              <stop offset="1" stopColor="#a8bb7c" />
+            <linearGradient id="scene-panel" x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0" stopColor="#d8e6a8" />
+              <stop offset="1" stopColor="#b3c888" />
             </linearGradient>
             <linearGradient id="scene-wall" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#e6e9da" />
-              <stop offset="1" stopColor="#cfd6c1" />
+              <stop offset="0" stopColor="#f4f6ec" />
+              <stop offset="1" stopColor="#d5ddbd" />
             </linearGradient>
           </defs>
 
-          <rect width="900" height="600" fill="url(#scene-grid)" />
-          <rect width="900" height="600" fill="url(#scene-ground)" opacity="0.72" />
+          <rect width="1000" height="640" fill="url(#scene-grid)" />
+          <rect width="1000" height="640" fill="url(#scene-ground)" opacity="0.75" />
 
-          <g data-anim="ground">
+          <g data-scene="ground">
             <path
               pathLength="1"
-              d="M60 520h780M60 520v-18M840 520v-18M60 540h780"
+              d="M80 560h840M80 560v-20M920 560v-20M80 590h840"
               fill="none"
-              stroke="rgba(243,245,239,0.28)"
-              strokeWidth="1.5"
+              stroke="rgba(243,245,239,0.3)"
+              strokeWidth="2"
               strokeDasharray="1"
               strokeDashoffset="1"
             />
-            <path d="M60 560h780M120 540v40M780 540v40" stroke="rgba(243,245,239,0.1)" />
+            <path d="M80 610h840M160 560v50M840 560v50" stroke="rgba(243,245,239,0.1)" />
           </g>
 
           <g>
             <rect
-              data-anim="foundation-width"
-              x="150"
-              y="468"
+              data-scene="foundation"
+              x="220"
+              y="500"
               width="0"
-              height="52"
+              height="54"
               fill="#22332a"
-              stroke="rgba(183,227,74,0.4)"
-              strokeWidth="1.5"
+              stroke="rgba(183,227,74,0.55)"
+              strokeWidth="2"
             />
-            <path d="M170 490h390M170 510h390M260 468v52M420 468v52M560 468v52" stroke="rgba(243,245,239,0.12)" />
-            <rect x="190" y="300" width="380" height="170" fill="rgba(243,245,239,0.035)" stroke="rgba(243,245,239,0.16)" />
+            <rect
+                            x="220"
+              y="500"
+              width="0"
+              height="0"
+              fill="none"
+            />
+            <path d="M250 528h500M250 552h500M300 500v54M440 500v54M580 500v54M720 500v54" stroke="rgba(243,245,239,0.16)" />
+            <rect x="270" y="330" width="460" height="190" fill="rgba(243,245,239,0.04)" stroke="rgba(243,245,239,0.18)" />
           </g>
 
-          <g data-anim="crane" opacity="0">
-            <path d="M809 146v374M809 146 220 176M809 146l58 30M809 146l-58 30" stroke="currentColor" strokeWidth="2" />
-            <rect x="798" y="140" width="22" height="384" fill="#162d22" stroke="rgba(243,245,239,0.65)" />
-            <rect x="140" y="136" width="700" height="12" fill="#162d22" stroke="rgba(243,245,239,0.65)" />
-            <rect x="818" y="148" width="70" height="10" fill="#162d22" stroke="rgba(243,245,239,0.5)" />
-            <rect x="852" y="158" width="38" height="46" fill="#10251d" stroke="rgba(183,227,74,0.6)" />
-            <rect x="792" y="512" width="34" height="12" fill="#10251d" stroke="rgba(243,245,239,0.4)" />
-            <rect x="800" y="160" width="18" height="34" fill="#0b1511" stroke="rgba(183,227,74,0.55)" />
-            <path d="M140 142h700" stroke="rgba(183,227,74,0.25)" />
-            <path d="M809 146v-24M795 126h28" stroke="rgba(183,227,74,0.55)" />
-          </g>
-
-          <g>
-            <g data-anim="ground-0.8" opacity="0">
-              <Panel x={595} y={440} mode="ground" />
-            </g>
-            <g data-anim="ground-5.5" opacity="0">
-              <Panel x={595} y={440} mode="ground" />
-            </g>
-            <g data-anim="ground-9" opacity="0">
-              <Panel x={595} y={440} mode="ground" />
-            </g>
-            <g data-anim="ground-13.2" opacity="0">
-              <Panel x={595} y={440} mode="ground" />
-            </g>
-          </g>
-
-          <g>
-            <g data-anim="ghost1" opacity="0">
-              <Panel x={210} y={390} mode="wall" />
-            </g>
-            <g data-anim="ghost2" opacity="0">
-              <Panel x={380} y={390} mode="wall" />
-            </g>
-            <g data-anim="ghost3" opacity="0">
-              <Panel x={210} y={310} mode="wall" />
-            </g>
-            <g data-anim="ghost4" opacity="0">
-              <Panel x={380} y={310} mode="wall" />
-            </g>
-          </g>
-
-          <g data-anim="roof" opacity="0">
+          <g data-scene="crane" opacity="0">
             <path
-              d="M135 340 380 158l245 182v46l-245-196-245 196z"
-              fill="#162d22"
-              stroke="rgba(183,227,74,0.9)"
-              strokeWidth="2.5"
+              d="M900 170v380M900 170 190 205M900 170l64 34M900 170l-64 34"
+              stroke="currentColor"
+              strokeWidth="2.4"
             />
-            <path d="M135 340 380 158l245 182M380 158v250M230 340v-96M530 340v-96" stroke="rgba(183,227,74,0.4)" />
-            <path d="M180 344h400" stroke="rgba(243,245,239,0.5)" />
+            <rect x="888" y="164" width="24" height="388" fill="#162d22" stroke="rgba(243,245,239,0.8)" />
+            <rect x="180" y="199" width="740" height="14" fill="#162d22" stroke="rgba(243,245,239,0.8)" />
+            <rect x="898" y="210" width="80" height="12" fill="#162d22" stroke="rgba(243,245,239,0.6)" />
+            <rect x="930" y="222" width="46" height="54" fill="#10251d" stroke="rgba(183,227,74,0.8)" />
+            <rect x="878" y="560" width="44" height="14" fill="#10251d" stroke="rgba(243,245,239,0.55)" />
+            <rect x="892" y="226" width="20" height="44" fill="#0b1511" stroke="rgba(183,227,74,0.7)" />
+            <path d="M180 204h740" stroke="rgba(183,227,74,0.28)" />
+            <path d="M900 170v-26M886 150h28" stroke="rgba(183,227,74,0.8)" />
+            <text x="890" y="330" transform="rotate(90 890 330)" fill="rgba(243,245,239,0.6)" fontSize="12" letterSpacing="2">
+              БАШНЯ
+            </text>
           </g>
 
-          <g data-anim="details" opacity="0">
-            <rect x="242" y="400" width="62" height="70" fill="#0b1511" stroke="rgba(183,227,74,0.8)" />
-            <path d="M273 400v70M242 435h62" stroke="rgba(183,227,74,0.35)" />
-            <rect x="228" y="326" width="60" height="54" fill="#0b1511" stroke="rgba(183,227,74,0.8)" />
-            <rect x="488" y="326" width="60" height="54" fill="#0b1511" stroke="rgba(183,227,74,0.8)" />
-            <rect x="462" y="408" width="54" height="40" fill="#0b1511" stroke="rgba(183,227,74,0.8)" />
-            <path d="M230 326h56M490 326h56M464 408h50" stroke="rgba(243,245,239,0.35)" />
+          <g data-scene="ground-1" opacity="0">
+            <Panel x={600} y={470} mode="ground" />
+          </g>
+          <g data-scene="ground-2" opacity="0">
+            <Panel x={600} y={470} mode="ground" />
+          </g>
+          <g data-scene="ground-3" opacity="0">
+            <Panel x={600} y={470} mode="ground" />
+          </g>
+          <g data-scene="ground-4" opacity="0">
+            <Panel x={600} y={470} mode="ground" />
+          </g>
+          <g data-scene="ground-5" opacity="0">
+            <Panel x={600} y={470} mode="ground" />
           </g>
 
           <g>
-            <g data-anim="trolley">
-              <rect x="-28" y="128" width="56" height="14" fill="#10251d" stroke="rgba(183,227,74,0.8)" />
-              <path d="M-20 142h40M-16 142v8M16 142v8" stroke="rgba(243,245,239,0.5)" />
-              <circle cx="0" cy="122" r="4" fill="rgba(183,227,74,0.8)" />
+            <g data-scene="ghost-1" opacity="0">
+              <Panel x={230} y={400} mode="wall" />
             </g>
-            <line
-              data-anim="cable"
-              x1="680" y1="146" x2="680" y2="200"
-              stroke="rgba(243,245,239,0.75)"
-              strokeWidth="1.5"
+            <g data-scene="ghost-2" opacity="0">
+              <Panel x={410} y={400} mode="wall" />
+            </g>
+            <g data-scene="ghost-3" opacity="0">
+              <Panel x={230} y={320} mode="wall" />
+            </g>
+            <g data-scene="ghost-4" opacity="0">
+              <Panel x={410} y={320} mode="wall" />
+            </g>
+            <g data-scene="ghost-5" opacity="0">
+              <Panel x={230} y={240} mode="wall" />
+            </g>
+          </g>
+
+          <g data-scene="roof" opacity="0">
+            <path
+              d="M150 350 410 170l260 180v50l-260-198-260 198z"
+              fill="#162d22"
+              stroke="rgba(183,227,74,0.95)"
+              strokeWidth="3"
             />
-            <g data-anim="hook">
-              <path
-                d="M-8 0v18a8 8 0 0 0 16 0v-14"
-                fill="none"
-                stroke="#b7e34a"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-              <rect x="-11" y="18" width="22" height="7" fill="#b7e34a" />
-            </g>
+            <path d="M150 350 410 170l260 180M410 170v250M310 350v-112M510 350v-112" stroke="rgba(183,227,74,0.45)" />
+            <path d="M200 356h420" stroke="rgba(243,245,239,0.55)" />
           </g>
 
-          <g data-anim="susp1" opacity="0">
+          <g data-scene="details" opacity="0">
+            <rect x="300" y="430" width="80" height="90" fill="#0b1511" stroke="rgba(183,227,74,0.9)" />
+            <path d="M340 430v90M300 475h80" stroke="rgba(183,227,74,0.4)" />
+            <rect x="255" y="355" width="70" height="62" fill="#0b1511" stroke="rgba(183,227,74,0.9)" />
+            <rect x="540" y="355" width="70" height="62" fill="#0b1511" stroke="rgba(183,227,74,0.9)" />
+            <rect x="520" y="455" width="64" height="44" fill="#0b1511" stroke="rgba(183,227,74,0.9)" />
+            <path d="M255 355h70M540 355h70M520 455h64" stroke="rgba(243,245,239,0.4)" />
+          </g>
+
+          <g data-scene="trolley">
+            <rect x="-30" y="146" width="60" height="16" fill="#10251d" stroke="rgba(183,227,74,0.95)" />
+            <path d="M-22 162h44M-18 162v10M18 162v10" stroke="rgba(243,245,239,0.6)" />
+            <circle cx="0" cy="140" r="5" fill="rgba(183,227,74,0.95)" />
+          </g>
+
+          <line
+            data-scene="cable"
+            x1="800"
+            y1="170"
+            x2="800"
+            y2="200"
+            stroke="rgba(243,245,239,0.9)"
+            strokeWidth="2"
+          />
+
+          <g data-scene="hook">
+            <path
+              d="M-9 0v20a9 9 0 0 0 18 0v-16"
+              fill="none"
+              stroke="#b7e34a"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+            <rect x="-13" y="20" width="26" height="10" fill="#b7e34a" />
+          </g>
+
+          <g data-scene="hook-2.2" opacity="0">
+            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
+          </g>
+          <g data-scene="hook-6" opacity="0">
+            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
+          </g>
+          <g data-scene="hook-9.4" opacity="0">
+            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
+          </g>
+          <g data-scene="hook-13.4" opacity="0">
+            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
+          </g>
+          <g data-scene="hook-17" opacity="0">
+            <path d="M0 0v14" stroke="rgba(183,227,74,0.9)" strokeWidth="2" />
+          </g>
+
+          <g data-scene="panel-1" opacity="0">
             <SuspendedPanel />
           </g>
-          <g data-anim="susp2" opacity="0">
+          <g data-scene="panel-2" opacity="0">
             <SuspendedPanel />
           </g>
-          <g data-anim="susp3" opacity="0">
+          <g data-scene="panel-3" opacity="0">
             <SuspendedPanel />
           </g>
-          <g data-anim="susp4" opacity="0">
+          <g data-scene="panel-4" opacity="0">
             <SuspendedPanel />
           </g>
 
-          <text x="36" y="574" fill="rgba(243,245,239,0.42)" fontSize="11" letterSpacing="1.8">
+          <text x="60" y="620" fill="rgba(243,245,239,0.5)" fontSize="13" letterSpacing="2">
             АРБАЛИТ ДВ · ДЕМОНСТРАЦИЯ МОНТАЖА
           </text>
-          <text x="864" y="574" textAnchor="end" fill="rgba(183,227,74,0.6)" fontSize="11" letterSpacing="1.8">
-            00 → 21 С
+          <text x="940" y="620" textAnchor="end" fill="rgba(183,227,74,0.75)" fontSize="13" letterSpacing="2">
+            0:00 → 0:22
           </text>
         </svg>
 
@@ -324,11 +394,12 @@ export function ConstructionScene() {
         <div className="construction-scene__track" aria-hidden="true">
           <div ref={progressRef} className="construction-scene__progress" />
         </div>
-        <span className="construction-scene__time">0:00 / 0:21</span>
+        <span ref={timeRef} className="construction-scene__time">0:00 / 0:22</span>
       </div>
       <p className="construction-scene__hint">
-        Демонстрационная анимация: кран, трос, крюк и панель связаны одной схемой. Проигрывается
-        один раз; при настройке reduced-motion показывается готовый дом.
+        Демонстрационная схема: кран, стрела, трос, крюк и панель связаны одной анимацией. Панель
+        поднимается, перевозится и устанавливается; после установки кран убирается. При
+        prefers-reduced-motion показывается готовый дом без движения.
       </p>
     </div>
   )
@@ -338,13 +409,13 @@ function Panel({ x, y, mode }: { x: number; y: number; mode: 'wall' | 'ground' }
   const wall = mode === 'wall'
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect width="170" height="80" fill={wall ? 'url(#scene-wall)' : 'url(#scene-panel)'} stroke="#0b1511" strokeWidth="2" />
-      <path d="M0 20h170M0 40h170M10 0v80M160 0v80" stroke={wall ? 'rgba(11,21,17,0.28)' : 'rgba(11,21,17,0.35)'} />
-      <path d="M0 0h170" stroke={wall ? 'rgba(183,227,74,0.75)' : 'rgba(11,21,17,0.55)'} strokeWidth="2" />
-      <text x="14" y="52" fill={wall ? '#10251d' : '#10251d'} fontSize="16" fontWeight="700" letterSpacing="1">
+      <rect width={PANEL_W} height={PANEL_H} fill={wall ? 'url(#scene-wall)' : 'url(#scene-panel)'} stroke="#0b1511" strokeWidth="2.5" />
+      <path d={`M0 20h${PANEL_W}M0 40h${PANEL_W}M10 0v${PANEL_H}M${PANEL_W - 10} 0v${PANEL_H}`} stroke={wall ? 'rgba(11,21,17,0.3)' : 'rgba(11,21,17,0.45)'} />
+      <path d={`M0 0h${PANEL_W}`} stroke={wall ? 'rgba(183,227,74,0.9)' : 'rgba(11,21,17,0.6)'} strokeWidth="2.5" />
+      <text x="16" y="54" fill="#10251d" fontSize="17" fontWeight="700" letterSpacing="1">
         КБ
       </text>
-      <text x="14" y="70" fill={wall ? 'rgba(16,37,29,0.6)' : 'rgba(11,21,17,0.6)'} fontSize="9" letterSpacing="1">
+      <text x="16" y="72" fill={wall ? 'rgba(16,37,29,0.65)' : 'rgba(11,21,17,0.7)'} fontSize="10" letterSpacing="1">
         ПАНЕЛЬ · ДЕМО
       </text>
     </g>
@@ -354,14 +425,14 @@ function Panel({ x, y, mode }: { x: number; y: number; mode: 'wall' | 'ground' }
 function SuspendedPanel() {
   return (
     <g>
-      <path d="M85 -20 72 -2M85 -20 98 -2M85 -20v-6" stroke="rgba(243,245,239,0.7)" strokeWidth="1.5" />
-      <rect width="170" height="80" fill="url(#scene-panel)" stroke="#0b1511" strokeWidth="2" />
-      <path d="M0 20h170M0 40h170M10 0v80M160 0v80" stroke="rgba(11,21,17,0.35)" />
-      <path d="M0 0h170" stroke="rgba(11,21,17,0.65)" strokeWidth="2" />
-      <text x="14" y="52" fill="#10251d" fontSize="16" fontWeight="700" letterSpacing="1">
+      <path d={`M85 ${-PANEL_H - 20} 72 ${-PANEL_H + 4}M85 ${-PANEL_H - 20} 98 ${-PANEL_H + 4}M85 ${-PANEL_H - 20} v-8`} stroke="rgba(243,245,239,0.85)" strokeWidth="2.5" fill="none" />
+      <rect width={PANEL_W} height={PANEL_H} fill="url(#scene-panel)" stroke="#0b1511" strokeWidth="2.5" />
+      <path d={`M0 20h${PANEL_W}M0 40h${PANEL_W}M10 0v${PANEL_H}M${PANEL_W - 10} 0v${PANEL_H}`} stroke="rgba(11,21,17,0.4)" />
+      <path d={`M0 0h${PANEL_W}`} stroke="rgba(11,21,17,0.7)" strokeWidth="2.5" />
+      <text x="16" y="54" fill="#10251d" fontSize="17" fontWeight="700" letterSpacing="1">
         КБ
       </text>
-      <text x="14" y="70" fill="rgba(11,21,17,0.65)" fontSize="9" letterSpacing="1">
+      <text x="16" y="72" fill="rgba(11,21,17,0.7)" fontSize="10" letterSpacing="1">
         ПАНЕЛЬ · НА ПОДВОСЕ
       </text>
     </g>

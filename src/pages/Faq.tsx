@@ -8,7 +8,7 @@ import { faqCategories, faqs } from '../data/content'
 import { Icon } from '../components/Icon'
 
 export function Faq() {
-  usePageMeta({ title: 'FAQ', description: 'Часто задаваемые вопросы об арболите и строительстве.' })
+  usePageMeta({ title: 'Частые вопросы', description: 'Частые вопросы об арболите, панелях, проектах, наборах, доставке и стоимости с поиском и категориями.' })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<string>('')
 
@@ -97,18 +97,36 @@ export function Faq() {
                 </p>
               </div>
             ) : (
-              <Accordion items={filtered} allowMultiple idPrefix="faq" />
+              <>
+                <Accordion items={filtered} allowMultiple idPrefix="faq" />
+                <div style={{ marginTop: 20 }}>
+                  <p className="tiny muted">
+                    Ответы общие и не заменяют проектные расчёты, документацию производителя и договор.
+                    Если ваш случай требует точных параметров, напишите в контактах.
+                  </p>
+                </div>
+              </>
             )}
           </div>
         </div>
       </section>
 
       <section className="cta-section">
-        <div className="container">
-          <SectionHead eyebrow="Обратная связь" title="Не нашли ответа?" />
+        <div className="container cta-section__inner">
+          <div>
+            <p className="eyebrow">Обратная связь</p>
+            <h2 className="cta-section__title">Не нашли ответа?</h2>
+            <p className="lead" style={{ marginTop: 16 }}>
+              Опишите объект и вашу задачу. Ответ придёт вручную: консультация не всегда равна
+              техническому расчёту, и составом можно заняться только после уточнения данных.
+            </p>
+          </div>
           <div className="cta-section__actions">
             <Link className="btn btn--lime" to="/contacts">
               Задать вопрос <Icon name="arrow" size={16} />
+            </Link>
+            <Link className="btn btn--ghost" to="/projects">
+              Посмотреть демо-проекты <Icon name="arrow" size={16} />
             </Link>
           </div>
         </div>
