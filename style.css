@@ -733,3 +733,14 @@ legend {
 #tech p + p {
   margin-top: 1em;
 }
+
+#tech {
+  row-gap: clamp(28px, 3vw, 48px);
+}
+.tech-questions {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid #cdd3d4;
+}
+.tech-questions p {
+  max-width: 76ch;
+}

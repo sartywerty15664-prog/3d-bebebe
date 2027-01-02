@@ -44,7 +44,7 @@ function calculate() {
   choices.style.setProperty("--choice", [...choices.children].indexOf(selected.parentElement));
   const [volume, base, shipping] = {
     75: [36.2, 543000, 30000],
-    100: [44.4, 666000, 35000],
+    100: [44.4, 665000, 35000],
     125: [52.8, 792000, 45000],
   }[area];
   const fee = get("shipping").checked ? shipping : 0;
