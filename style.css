@@ -434,6 +434,20 @@ footer {
 .quote .row:first-child {
   border: none;
 }
+.quote .row b {
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.quote .row b span {
+  display: block;
+}
+.quote .row b [aria-hidden] {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
 .quote .btn {
   margin-top: 13px;
   width: 100%;
@@ -453,12 +467,24 @@ legend {
   font-weight: 700;
 }
 .choices {
-  display: flex;
-  gap: 9px;
+  --gap: 9px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
   margin: 20px 0;
+  position: relative;
+}
+.choices::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc((100% - 2 * var(--gap)) / 3);
+  background: #ff772f;
+  border-radius: 4px;
+  transform: translateX(calc(var(--choice, 1) * (100% + var(--gap))));
+  transition: transform 340ms cubic-bezier(.22, .8, .25, 1);
 }
 .choices label {
-  flex: 1;
   position: relative;
 }
 .choices input {
@@ -477,10 +503,10 @@ legend {
   border-radius: 4px;
   padding: 17px 0;
   font-weight: 750;
+  transition: border-color 220ms ease;
 }
 .choices input:checked + span {
-  background: #ff772f;
-  border-color: #ff772f;
+  border-color: transparent;
 }
 .choices input:focus-visible + span {
   outline: 2px solid;
@@ -699,4 +725,11 @@ legend {
   * {
     transition: none !important;
   }
+  .choices::before {
+    transition: none;
+  }
+}
+
+#tech p + p {
+  margin-top: 1em;
 }

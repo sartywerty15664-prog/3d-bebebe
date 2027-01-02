@@ -9,18 +9,52 @@ menu.onclick = () => changeMenu(false);
 
 const get = (id) => document.getElementById(id),
   rub = (n) => n.toLocaleString("ru-RU") + " ₽";
+const choices = document.querySelector(".choices");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let previousTotal;
+
+function updateValue(id, text, direction) {
+  const field = get(id);
+  const previous = field.lastElementChild?.textContent;
+  if (previous === text) return;
+
+  const current = document.createElement("span");
+  current.textContent = text;
+  field.replaceChildren(current);
+  if (!previous || reduceMotion.matches) return;
+
+  const outgoing = document.createElement("span");
+  outgoing.textContent = previous;
+  outgoing.setAttribute("aria-hidden", "true");
+  field.prepend(outgoing);
+  const timing = { duration: 340, easing: "cubic-bezier(.22,.8,.25,1)" };
+  current.animate(
+    [{ transform: `translateY(${direction * 100}%)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+    timing,
+  );
+  outgoing.animate(
+    [{ transform: "none", opacity: 1 }, { transform: `translateY(${-direction * 100}%)`, opacity: 0 }],
+    timing,
+  ).onfinish = () => outgoing.remove();
+}
+
 function calculate() {
-  const area = document.querySelector("[name=area]:checked").value;
+  const selected = choices.querySelector("input:checked");
+  const area = selected.value;
+  choices.style.setProperty("--choice", [...choices.children].indexOf(selected.parentElement));
   const [volume, base, shipping] = {
     75: [36.2, 543000, 30000],
     100: [44.4, 666000, 35000],
     125: [52.8, 792000, 45000],
   }[area];
   const fee = get("shipping").checked ? shipping : 0;
-  get("volume").textContent = volume.toLocaleString("ru-RU") + " м³";
-  get("base").textContent = rub(base);
-  get("fee").textContent = fee ? rub(fee) : "Самовывоз";
-  get("total").textContent = rub(base + fee);
+  const total = base + fee;
+  const direction = total < previousTotal ? -1 : 1;
+  updateValue("volume", volume.toLocaleString("ru-RU") + " м³", direction);
+  updateValue("base", rub(base), direction);
+  updateValue("fee", fee ? rub(fee) : "Самовывоз", direction);
+  updateValue("total", rub(total), direction);
+  previousTotal = total;
 }
 get("calc").onchange = calculate;
 calculate();
