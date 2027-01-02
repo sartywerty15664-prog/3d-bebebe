@@ -233,3 +233,19 @@ document.addEventListener("click", (event) => {
   }
   scrollFrame = requestAnimationFrame(step);
 });
+
+// Animate only newly visible reading content. Keep the initial viewport still.
+if (!reduceMotion.matches && "IntersectionObserver" in window) {
+  const revealText = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (!reduceMotion.matches) entry.target.classList.add("text-revealed");
+    }
+  });
+  for (const element of document.querySelectorAll("section h2, section h3, section p, .standards dd")) {
+    if (!element.getClientRects().length || element.getBoundingClientRect().top >= innerHeight) {
+      revealText.observe(element);
+    }
+  }
+}

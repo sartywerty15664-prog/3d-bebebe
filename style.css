@@ -851,3 +851,13 @@ legend {
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .text-revealed {
+    animation: reveal-reading-text 680ms cubic-bezier(.22, .7, .25, 1) backwards;
+  }
+  @keyframes reveal-reading-text {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
