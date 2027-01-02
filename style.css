@@ -368,12 +368,6 @@ footer {
 #again:hover {
   color: #ff884c;
 }
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-}
 @keyframes drop {
   from {
     opacity: 0;
@@ -385,7 +379,10 @@ footer {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scene.visible:not(.replaying) .panel {
+  .scene:not(.started):not(.replaying) .panel {
+    opacity: 0;
+  }
+  .scene.started:not(.replaying) .panel {
     animation: drop 0.52s cubic-bezier(0.25, 0.7, 0.3, 1) var(--delay) backwards;
   }
 }
@@ -399,6 +396,9 @@ footer {
 }
 .scene.replaying .panel {
   animation: drop 0.52s cubic-bezier(0.25, 0.7, 0.3, 1) var(--delay) backwards;
+}
+.scene:is(.started, .replaying):not(.in-view) .panel {
+  animation-play-state: paused;
 }
 .scene.resetting .panel {
   animation: none;

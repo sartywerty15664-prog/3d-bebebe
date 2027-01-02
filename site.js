@@ -109,20 +109,21 @@ for (let i = 0; i < 6; i++) {
   panel(i, 5.72, 1, 0.28, i === 3 ? "door" : i === 1 ? "window" : "");
 }
 house.innerHTML = drawing;
+const scene = house.closest(".scene");
+let startTimer;
 const observer = new IntersectionObserver(
-  (entries) =>
-    entries.forEach((e) => {
-      if (e.isIntersecting) {
-        e.target.classList.add("visible");
-        observer.unobserve(e.target);
-      }
-    }),
+  ([entry]) => {
+    const inView = entry.intersectionRatio >= 0.12;
+    scene.classList.toggle("in-view", inView);
+    clearTimeout(startTimer);
+    // Skip brief crossings during navigation to another section.
+    if (inView && !scene.classList.contains("started")) {
+      startTimer = setTimeout(() => scene.classList.add("started"), 220);
+    }
+  },
   { threshold: 0.12 },
 );
-document
-  .querySelectorAll("section,.stats,.scene")
-  .forEach((el) => observer.observe(el));
-const scene = house.closest(".scene");
+observer.observe(scene);
 const replay = document.querySelector("#again");
 replay.addEventListener("click", () => {
   scene.classList.add("resetting", "replaying");
