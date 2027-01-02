@@ -34,8 +34,8 @@ button {
   text-decoration: none;
   gap: 12px;
   transition:
-    background 0.2s,
-    color 0.2s;
+    background 0.29s,
+    color 0.29s;
 }
 button {
   background: none;
@@ -141,7 +141,7 @@ footer a:hover {
   object-fit: cover;
   object-position: center 50%;
   opacity: 0;
-  transition: opacity 0.45s;
+  transition: opacity 0.62s ease-in-out;
 }
 .photos .active {
   opacity: 1;
@@ -245,7 +245,7 @@ h1 {
   width: 33.333%;
   background: var(--orange);
   transform: translateX(calc(100% * var(--slide, 0)));
-  transition: transform 0.25s;
+  transition: transform 0.36s;
 }
 .track + span {
   color: #cdcdcd;
@@ -383,7 +383,7 @@ footer {
     opacity: 0;
   }
   .scene.started:not(.replaying) .panel {
-    animation: drop 0.52s cubic-bezier(0.25, 0.7, 0.3, 1) var(--delay) backwards;
+    animation: drop 0.66s cubic-bezier(0.25, 0.7, 0.3, 1) var(--delay) backwards;
   }
 }
 @keyframes reveal-panel {
@@ -395,7 +395,7 @@ footer {
   }
 }
 .scene.replaying .panel {
-  animation: drop 0.52s cubic-bezier(0.25, 0.7, 0.3, 1) var(--delay) backwards;
+  animation: drop 0.66s cubic-bezier(0.25, 0.7, 0.3, 1) var(--delay) backwards;
 }
 .scene:is(.started, .replaying):not(.in-view) .panel {
   animation-play-state: paused;
@@ -482,7 +482,7 @@ legend {
   background: #ff772f;
   border-radius: 4px;
   transform: translateX(calc(var(--choice, 1) * (100% + var(--gap))));
-  transition: transform 340ms cubic-bezier(.22, .8, .25, 1);
+  transition: transform 440ms cubic-bezier(.22, .8, .25, 1);
 }
 .choices label {
   position: relative;
@@ -503,7 +503,7 @@ legend {
   border-radius: 4px;
   padding: 17px 0;
   font-weight: 750;
-  transition: border-color 220ms ease;
+  transition: border-color 300ms ease;
 }
 .choices input:checked + span {
   border-color: transparent;
@@ -802,5 +802,24 @@ legend {
   .standards dl {
     grid-template-columns: 1fr;
     gap: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .magnetic {
+    translate: var(--pull-x, 0px) var(--pull-y, 0px);
+    transition:
+      translate 540ms cubic-bezier(.2, 1.55, .38, 1),
+      scale 360ms cubic-bezier(.2, 1.5, .38, 1),
+      background-color 290ms ease,
+      color 290ms ease;
+  }
+  .magnetic.tracking {
+    transition: translate 180ms ease-out, scale 260ms ease,
+      background-color 290ms ease, color 290ms ease;
+  }
+  .magnetic:active {
+    scale: .955;
+    transition-duration: 110ms;
   }
 }

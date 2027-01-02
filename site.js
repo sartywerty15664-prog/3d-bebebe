@@ -27,7 +27,7 @@ function updateValue(id, text, direction) {
   outgoing.textContent = previous;
   outgoing.setAttribute("aria-hidden", "true");
   field.prepend(outgoing);
-  const timing = { duration: 340, easing: "cubic-bezier(.22,.8,.25,1)" };
+  const timing = { duration: 440, easing: "cubic-bezier(.22,.8,.25,1)" };
   current.animate(
     [{ transform: `translateY(${direction * 100}%)`, opacity: 0 }, { transform: "none", opacity: 1 }],
     timing,
@@ -89,7 +89,7 @@ function panel(x, y, w, d, type) {
   const part = (z, h) => block(x, y, z, w, d, h, type === "door");
   drawing +=
     '<g class="panel" style="--delay:' +
-    step++ * 105 +
+    step++ * 125 +
     'ms">' +
     (type === "window"
       ? part(0, 30) + part(80, 14)
@@ -156,4 +156,80 @@ function showSlide(direction) {
 }
 document.querySelectorAll(".gallery button").forEach((button, index) => {
   button.onclick = () => showSlide(index ? 1 : -1);
+});
+
+// Keep the initial bounds stable while the button moves under the cursor.
+const finePointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
+const controls = document.querySelectorAll(
+  "button, .btn, .phone, nav a, footer a, .choices label",
+);
+for (const control of controls) {
+  control.classList.add("magnetic");
+  let bounds;
+  function release() {
+    bounds = null;
+    control.classList.remove("tracking");
+    control.style.removeProperty("--pull-x");
+    control.style.removeProperty("--pull-y");
+  }
+  control.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || !finePointer.matches || reduceMotion.matches) return;
+    if (!bounds) {
+      bounds = control.getBoundingClientRect();
+      control.classList.add("tracking");
+    }
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    control.style.setProperty("--pull-x", Math.max(-6, Math.min(6, x * 12)) + "px");
+    control.style.setProperty("--pull-y", Math.max(-4, Math.min(4, y * 8)) + "px");
+  });
+  control.addEventListener("pointerleave", release);
+  control.addEventListener("pointercancel", release);
+  control.addEventListener("blur", release);
+  reduceMotion.addEventListener("change", release);
+}
+
+// Only animate same-page links. Manual scrolling always takes priority.
+let scrollFrame;
+function stopScroll() {
+  cancelAnimationFrame(scrollFrame);
+}
+for (const type of ["wheel", "touchstart", "pointerdown", "keydown", "popstate"]) {
+  window.addEventListener(type, stopScroll, { passive: true });
+}
+reduceMotion.addEventListener("change", stopScroll);
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+      event.shiftKey || event.metaKey || event.altKey || reduceMotion.matches) return;
+  const target = get(link.hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  stopScroll();
+
+  const width = innerWidth;
+  const start = scrollY;
+  const end = Math.min(
+    start + target.getBoundingClientRect().top,
+    document.documentElement.scrollHeight - innerHeight,
+  );
+  const distance = end - start;
+  const duration = Math.min(1250, 380 + Math.sqrt(Math.abs(distance)) * 13);
+  const started = performance.now();
+  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  function step(now) {
+    // Mobile browser toolbars can resize the viewport vertically mid-scroll.
+    if (innerWidth !== width) return;
+    const t = Math.max(0, Math.min(1, (now - started) / duration));
+    const eased = t * t * (3 - 2 * t);
+    window.scrollTo({ top: start + distance * eased, behavior: "instant" });
+    if (t < 1) {
+      scrollFrame = requestAnimationFrame(step);
+    } else {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+  }
+  scrollFrame = requestAnimationFrame(step);
 });
