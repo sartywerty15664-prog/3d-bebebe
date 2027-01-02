@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Домокомплекты из пеноарболита в Приморье и Хабаровском крае — Арбалит ДВ</title>
-    <meta name="description" content="Стеновые панели для одноэтажных домов площадью 75–125 м². Производство в Хабаровске. Рассчитайте стоимость комплекта и доставки по Приморью и Хабаровскому краю." />
+    <meta name="description" content="Домокомплекты из пеноарболита для домов 75–125 м² от 543 000 ₽. Завод в Хабаровске. Расчёт стоимости панелей и доставки по Приморскому и Хабаровскому краям." />
     <link rel="canonical" href="https://3d-bebebe.vercel.app/" />
     <meta name="theme-color" content="#1b2022" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
@@ -22,6 +22,54 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Арбалит ДВ. Визуализация одноэтажного дома в сосновом лесу." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://3d-bebebe.vercel.app/#company",
+            "name": "Арбалит ДВ",
+            "url": "https://3d-bebebe.vercel.app/",
+            "telephone": "+79265216061",
+            "areaServed": ["Приморский край", "Хабаровский край"],
+            "location": {
+              "@type": "Place",
+              "name": "Производство в Хабаровске",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Хабаровск",
+                "addressRegion": "Хабаровский край",
+                "addressCountry": "RU"
+              }
+            }
+          },
+          {
+            "@type": "Product",
+            "name": "Домокомплект из пеноарболита",
+            "description": "Комплект стеновых панелей для типового одноэтажного дома площадью 75, 100 или 125 м². Доставка и монтаж оплачиваются отдельно.",
+            "image": "https://3d-bebebe.vercel.app/walls-rough.webp",
+            "brand": "Арбалит ДВ",
+            "offers": {
+              "@type": "AggregateOffer",
+              "url": "https://3d-bebebe.vercel.app/#calc",
+              "priceCurrency": "RUB",
+              "lowPrice": 543000,
+              "highPrice": 792000,
+              "offerCount": 3,
+              "seller": {"@id": "https://3d-bebebe.vercel.app/#company"}
+            }
+          }
+        ]
+      }
+    </script>
+    <link rel="preload" href="font.ttf" as="font" type="font/ttf" crossorigin />
+    <noscript><style>
+      #calc fieldset, #calc .delivery, .quote .row, .gallery button,
+      .gallery .track, .gallery span:not(#caption), .scene { display: none; }
+      header button { display: none !important; }
+      #calc .grid { grid-template-columns: 1fr; gap: 20px; }
+    </style></noscript>
     <link rel="stylesheet" href="style.css" />
     <script src="site.js" defer></script>
   </head>
@@ -56,9 +104,9 @@
     <main>
       <div class="hero">
         <div class="photos" aria-hidden="true">
-          <img src="home.webp" class="active" alt="" fetchpriority="high" />
-          <img src="walls-rough.webp" alt="" fetchpriority="low" />
-          <img src="panel-rough.webp" alt="" fetchpriority="low" />
+          <img src="home.webp" class="active" alt="Визуализация одноэтажного дома с отделкой" fetchpriority="high" />
+          <img src="walls-rough.webp" alt="Визуализация стен из пеноарболитовых панелей до отделки" fetchpriority="low" />
+          <img src="panel-rough.webp" alt="Визуализация шероховатой поверхности панели из пеноарболита" fetchpriority="low" />
         </div>
         <div class="intro">
           <div class="tag">Производство в Хабаровске</div>
@@ -193,6 +241,30 @@
             </p>
           </details>
         </div>
+        <div class="standards" id="standards">
+          <h3>ГОСТ и СНиП для материала и дома</h3>
+          <dl>
+            <div>
+              <dt><a href="https://protect.gost.ru/gost/details/d34bc0cc-151d-447d-b4b9-805d37086264">ГОСТ 19222-2019</a></dt>
+              <dd>Требования к арболиту и неармированным стеновым блокам.
+                Для конкретных панелей уточните у изготовителя, по какому
+                документу их выпускают, и запросите паспорт качества партии.</dd>
+            </div>
+            <div>
+              <dt><a href="https://protect.gost.ru/sp/details/a99146d7-4dc6-4bb8-96e0-35e0233050c2">СП 55.13330.2016</a>
+                <small>СНиП 31-02-2001</small></dt>
+              <dd>Правила проектирования и строительства одноквартирных жилых
+                домов. Относятся к дому в целом, включая его конструкции.</dd>
+            </div>
+            <div>
+              <dt><a href="https://protect.gost.ru/sp/details/5081dae9-9ee9-455f-80e8-d093d495361c">СП 50.13330.2024</a>
+                <small>СНиП 23-02-2003</small></dt>
+              <dd>Тепловая защита зданий. Для отапливаемого дома постоянного
+                проживания площадью более 50 м² проектировщик проверяет,
+                достаточно ли выбранной толщины стены с учётом местного климата.</dd>
+            </div>
+          </dl>
+        </div>
       </section>
       <section id="calc">
         <div class="tag">Калькулятор</div>
@@ -242,6 +314,19 @@
             >
           </div>
         </div>
+        <details class="prices">
+          <summary>Сравнить цены на все комплекты</summary>
+          <table>
+            <thead>
+              <tr><th scope="col">Площадь</th><th scope="col">На заводе</th><th scope="col">С доставкой</th></tr>
+            </thead>
+            <tbody>
+              <tr data-area="75" data-volume="36.2"><th scope="row">75 м²</th><td><data value="543000">543 000 ₽</data></td><td><data value="573000">573 000 ₽</data></td></tr>
+              <tr data-area="100" data-volume="44.4"><th scope="row">100 м²</th><td><data value="665000">665 000 ₽</data></td><td><data value="700000">700 000 ₽</data></td></tr>
+              <tr data-area="125" data-volume="52.8"><th scope="row">125 м²</th><td><data value="792000">792 000 ₽</data></td><td><data value="837000">837 000 ₽</data></td></tr>
+            </tbody>
+          </table>
+        </details>
       </section>
       <section id="about" class="grid">
         <div>
@@ -299,7 +384,8 @@
         <div class="tag">Контакты</div>
         <h2>Обсудим ваш дом?</h2>
         <p>
-          Позвоните или пришлите план дома в MAX. Укажите площадь и адрес
+          Завод находится в Хабаровске. Доставляем комплекты по Приморскому
+          и Хабаровскому краям. Позвоните или пришлите план дома в MAX. Укажите площадь и адрес
           доставки, чтобы уточнить комплектацию, цену и сроки поставки.
         </p>
         <div class="actions">

@@ -42,12 +42,10 @@ function calculate() {
   const selected = choices.querySelector("input:checked");
   const area = selected.value;
   choices.style.setProperty("--choice", [...choices.children].indexOf(selected.parentElement));
-  const [volume, base, shipping] = {
-    75: [36.2, 543000, 30000],
-    100: [44.4, 665000, 35000],
-    125: [52.8, 792000, 45000],
-  }[area];
-  const fee = get("shipping").checked ? shipping : 0;
+  const row = document.querySelector(`.prices tr[data-area="${area}"]`);
+  const volume = Number(row.dataset.volume);
+  const [base, delivered] = Array.from(row.querySelectorAll("data"), el => Number(el.value));
+  const fee = get("shipping").checked ? delivered - base : 0;
   const total = base + fee;
   const direction = total < previousTotal ? -1 : 1;
   updateValue("volume", volume.toLocaleString("ru-RU") + " м³", direction);
