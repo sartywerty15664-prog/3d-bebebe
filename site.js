@@ -233,3 +233,17 @@ document.addEventListener("click", (event) => {
   }
   scrollFrame = requestAnimationFrame(step);
 });
+
+// Fallback for browsers without scroll-driven CSS animations.
+if (!CSS.supports("animation-timeline: scroll(root block)")) {
+  const bar = document.querySelector(".scroll-progress");
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const fraction = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
+    bar.style.setProperty("--progress", fraction);
+  }
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("resize", updateProgress);
+  new ResizeObserver(updateProgress).observe(document.body);
+  updateProgress();
+}

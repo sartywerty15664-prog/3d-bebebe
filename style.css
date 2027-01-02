@@ -823,3 +823,58 @@ legend {
     transition-duration: 110ms;
   }
 }
+
+/* Keep native scrollbar dragging and keyboard controls. */
+html {
+  scrollbar-color: #ff792e #202a2e;
+}
+@supports selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: auto;
+  }
+  html::-webkit-scrollbar {
+    width: 16px;
+  }
+  html::-webkit-scrollbar-track {
+    background: #202a2e;
+  }
+  html::-webkit-scrollbar-thumb {
+    background: #ff792e;
+    border: 3px solid #202a2e;
+    border-radius: 9px;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: #ffad78;
+  }
+}
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 10;
+  pointer-events: none;
+  background: #202a2e;
+}
+.scroll-progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--orange);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+@keyframes page-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll(root block)) {
+  .scroll-progress::before {
+    animation: page-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@media (forced-colors: active) {
+  .scroll-progress {
+    display: none;
+  }
+}
